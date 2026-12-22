@@ -1,0 +1,13 @@
+# Created by the tests and the build
+build/
+.runcache.json
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+node_modules/
+*.tmp
+
+# Personal settings
+.claude/
+.DS_Store

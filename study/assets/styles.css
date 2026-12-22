@@ -1,0 +1,1381 @@
+/* Study guide styles. No imports, no external resources. */
+
+:root {
+  --bg: #d6d2c9;
+  --surface: #e9e5dd;
+  --fg: #1d2126;
+  --muted: #4b525c;
+  --line: #bab3a7;
+  --soft: #e0dbd2;
+  --accent: #295a89;
+  --accent-fg: #ffffff;
+  --focus: #b4530a;
+  --ok: #1d6b35;
+  --bad: #a3221b;
+  --warn: #7a5200;
+  --info: #23527c;
+  --code-bg: #dcd7cd;
+  --radius: 6px;
+  --measure: 100%;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14161a;
+    --surface: #1d2025;
+    --fg: #e4e6ea;
+    --muted: #a7afba;
+    --line: #3a4049;
+    --soft: #252930;
+    --accent: #7fb0f0;
+    --accent-fg: #0d1117;
+    --focus: #ffb366;
+    --ok: #7ed29a;
+    --bad: #ff8f87;
+    --warn: #f0c46b;
+    --info: #9cc3ec;
+    --code-bg: #23272d;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Link targets and focused elements stop below the sticky status bar (WCAG 2.4.11). app.js keeps
+     --study-statusbar-h at the bar's measured height; the fallback covers a one-line bar. */
+  scroll-padding-top: calc(var(--study-statusbar-h, 2.5rem) + 0.75rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+[tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -10rem;
+  z-index: 50;
+  padding: 0.5rem 1rem;
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-radius: var(--radius);
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+.print-only {
+  display: none;
+}
+
+/* Assessment questions are hidden on screen before an attempt; they still print. */
+@media not print {
+  .is-concealed {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------ banners and status */
+
+.nojs-banner,
+.app-error {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-bottom: 2px solid var(--line);
+  background: var(--soft);
+}
+
+.app-error {
+  border: 2px solid var(--bad);
+  color: var(--fg);
+}
+
+.statusbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.4rem 1rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.status-text {
+  min-height: 1.4em;
+}
+
+.timerbar {
+  margin-left: auto;
+  padding: 0.15rem 0.6rem;
+  border: 2px solid var(--fg);
+  border-radius: var(--radius);
+  color: var(--fg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------ layout */
+
+.site-header {
+  padding: 1rem 1rem 0.5rem;
+}
+
+.app-name {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.course-title {
+  margin: 0.2rem 0 0.5rem;
+  font-size: 1.9rem;
+  line-height: 1.25;
+}
+
+.layout {
+  padding: 0 1rem 3rem;
+}
+
+main {
+  min-width: 0;
+}
+
+main:focus {
+  outline: none;
+}
+
+.toc {
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+
+.toc h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+/* Contents: no numbers. The main parts are larger and in the accent colour; a module's stages are in the text
+   colour and its theory sections smaller and muted, each level indented along a guide line. Only the part the
+   learner is on is bold (app.js marks it with aria-current). app.js folds every nested list behind a button
+   (.toc-expand) that turns its arrow when open. */
+.toc-list,
+.toc-sub {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-list a {
+  text-decoration: none;
+}
+
+.toc-list a:hover,
+.toc-list a:focus-visible {
+  text-decoration: underline;
+}
+
+.toc-list > li {
+  margin: 0.55rem 0;
+}
+
+.toc-list > li > a {
+  color: var(--accent);
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.toc-sub {
+  margin: 0.3rem 0 0.4rem 0.2rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--line);
+}
+
+.toc-sub > li {
+  margin: 0.2rem 0;
+}
+
+.toc-sub > li > a {
+  color: var(--fg);
+  font-size: 0.93rem;
+}
+
+.toc-sub .toc-sub {
+  border-left-style: dotted;
+}
+
+.toc-sub .toc-sub > li > a {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.toc-list > li.has-sub {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  align-items: start;
+}
+
+.toc-list > li.has-sub > .toc-sub {
+  grid-column: 2;
+}
+
+/* With the fold buttons in place, every main title starts in the same column. */
+.toc.has-folds .toc-list > li:not(.has-sub) {
+  padding-left: 1.6rem;
+}
+
+.toc-sub > li {
+  line-height: 1.35;
+}
+
+.toc-expand {
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 1.5rem;
+  margin: 0 0.1rem 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toc-expand::before {
+  content: "\25B8";
+  content: "\25B8" / "";
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.toc-expand[aria-expanded="true"]::before {
+  transform: rotate(90deg);
+}
+
+.toc-expand:hover {
+  background: var(--soft);
+}
+
+.toc-list a[aria-current="location"] {
+  font-weight: 700;
+}
+
+.toc-sub .toc-sub > li > a[aria-current="location"] {
+  color: var(--fg);
+}
+
+.toc-toggle {
+  margin: 0 0 0.5rem;
+}
+
+@media (max-width: 899.98px) {
+  .toc.is-collapsed .toc-list,
+  .toc.is-collapsed h2 {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
+    gap: 2.5rem;
+    max-width: 78rem;
+  }
+
+  .toc {
+    position: sticky;
+    top: calc(var(--study-statusbar-h, 2.5rem) + 0.5rem);
+    align-self: start;
+    max-height: calc(100vh - var(--study-statusbar-h, 2.5rem) - 1.5rem);
+    overflow: auto;
+  }
+
+  .toc-toggle {
+    display: none;
+  }
+
+  .site-header {
+    padding-left: 1rem;
+  }
+}
+
+/* ------------------------------------------------------------ reading content */
+
+main p,
+main li,
+main dd,
+main dt,
+main figcaption,
+main label,
+main legend,
+.prose,
+.note,
+.block-intro,
+.stage-intro {
+  max-width: var(--measure);
+}
+
+main h2,
+main h3,
+main h4,
+main h5,
+main h6 {
+  line-height: 1.3;
+  margin: 1.6em 0 0.5em;
+  max-width: var(--measure);
+}
+
+main h2 {
+  font-size: 1.55rem;
+}
+
+main h3 {
+  font-size: 1.3rem;
+}
+
+main h4 {
+  font-size: 1.12rem;
+}
+
+main h5,
+main h6 {
+  font-size: 1rem;
+}
+
+section.module {
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--line);
+  margin-top: 2rem;
+}
+
+.module-position,
+.stage-n {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.stage-n {
+  display: block;
+  font-weight: 400;
+}
+
+.stage {
+  margin: 1.5rem 0;
+}
+
+.facts {
+  margin: 0.5rem 0;
+}
+
+.facts > div {
+  margin: 0.2rem 0;
+}
+
+.facts dt {
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0 0 0.3rem;
+}
+
+.label,
+.callout-label {
+  font-weight: 600;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.callout {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 4px solid var(--info);
+  background: var(--soft);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.callout.misconception {
+  border-left-color: var(--warn);
+  border-left-style: double;
+  border-left-width: 6px;
+}
+
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  line-height: 1.45;
+  font-size: 0.92rem;
+}
+
+/* A fenced code block scrolls inside its labelled, focusable region, so
+   the arrow keys scroll the element that has focus. The region carries the box; the pre inside is
+   as wide as its longest line and does not scroll by itself (it would become an unnamed Tab stop). */
+.code-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1em 0;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.code-wrap > pre {
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+  margin: 0;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+:not(pre) > code {
+  padding: 0.05em 0.3em;
+  background: var(--code-bg);
+  border-radius: 4px;
+  font-size: 0.92em;
+}
+
+.table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+table {
+  border-collapse: collapse;
+  min-width: 100%;
+}
+
+th,
+td {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  background: var(--soft);
+}
+
+/* Markdown column alignment: the renderer writes classes because the CSP forbids inline styles. */
+th.align-left,
+td.align-left {
+  text-align: left;
+}
+
+th.align-center,
+td.align-center {
+  text-align: center;
+}
+
+th.align-right,
+td.align-right {
+  text-align: right;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+figure.asset {
+  margin: 1rem 0;
+}
+
+figcaption {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+blockquote {
+  margin: 1rem 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--line);
+}
+
+.module-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0;
+  list-style: none;
+  margin: 1.5rem 0 0;
+}
+
+/* ------------------------------------------------------------ tasks */
+
+article.task,
+article.teach-back,
+section.assessment {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+section.assessment {
+  border-width: 2px;
+}
+
+.task-title {
+  margin-top: 0.25rem;
+}
+
+.task-ref {
+  margin: 0.5rem 0;
+}
+
+.options-static {
+  padding-left: 1.5rem;
+}
+
+.task-controls,
+.assessment-controls,
+.assessment-results,
+.project-plan {
+  margin: 0.75rem 0;
+}
+
+fieldset {
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+
+legend {
+  padding: 0 0.3rem;
+  font-weight: 600;
+}
+
+.choice-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0.35rem 0;
+}
+
+.choice-option input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.25rem 0 0;
+}
+
+.choice-option label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.answer-fields label,
+.project-plan label,
+.duration-row label,
+.report-output label,
+.backup-panel label {
+  display: block;
+  margin: 0.6rem 0 0.2rem;
+  font-weight: 600;
+}
+
+.choice-option label,
+.answer-fields .choice-option label {
+  display: block;
+  margin: 0;
+  font-weight: 400;
+}
+
+textarea,
+input[type="text"],
+input[type="file"] {
+  max-width: 100%;
+  font: inherit;
+  color: inherit;
+}
+
+textarea,
+input[type="text"] {
+  width: 100%;
+  padding: 0.45rem 0.55rem;
+  background: var(--bg);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 4.5em;
+}
+
+.code-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.92rem;
+  tab-size: 4;
+}
+
+.numeric-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+}
+
+.numeric-row label {
+  flex: 1 0 100%;
+}
+
+.numeric-input,
+.duration-input {
+  width: 12em !important;
+  max-width: 100%;
+}
+
+.unit {
+  font-weight: 600;
+}
+
+[aria-invalid="true"] {
+  border: 2px solid var(--bad);
+}
+
+.help,
+.char-count {
+  margin: 0.2rem 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.field-error,
+.is-error {
+  margin: 0.25rem 0;
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.field-error::before,
+.is-error::before {
+  content: "! ";
+  content: "! " / "";
+}
+
+/* Unparsable number while the task is unfinished (10.1): stated in text, not by color alone. */
+.numeric-status {
+  margin: 0.25rem 0;
+  font-weight: 600;
+}
+
+/* Empty while the input is valid: no space, no marker. */
+.numeric-status:empty {
+  margin: 0;
+}
+
+.numeric-status:not(:empty)::before {
+  content: "! ";
+  content: "! " / "";
+  color: var(--bad);
+}
+
+/* Missing and invalid answers of a running attempt (10.1). */
+.attempt-counts {
+  margin: 0.5rem 0;
+  font-weight: 600;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.note.is-warning {
+  color: var(--fg);
+  padding: 0.4rem 0.6rem;
+  border: 1px dashed var(--warn);
+  border-radius: var(--radius);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+button,
+.btn {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.95rem;
+  font: inherit;
+  color: var(--fg);
+  background: var(--soft);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--fg);
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+button.danger {
+  border: 2px solid var(--bad);
+  font-weight: 600;
+}
+
+button.small {
+  min-height: 2.25rem;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.92rem;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.confirm-box,
+.import-review {
+  margin: 0.5rem 0;
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--warn);
+  border-radius: var(--radius);
+}
+
+.attempt-line,
+.attempt-status {
+  margin: 0.25rem 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.attempt-status {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.timer {
+  display: inline-block;
+  margin: 0.4rem 0;
+  padding: 0.2rem 0.6rem;
+  border: 2px solid var(--fg);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.question-nav ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  padding: 0;
+  margin: 0.5rem 0;
+  list-style: none;
+}
+
+/* Results carry text plus a distinct border shape, never color alone. */
+
+.result,
+[data-result] {
+  border-left: 5px solid var(--line);
+  padding-left: 0.6rem;
+}
+
+.result {
+  margin: 0.75rem 0;
+  padding: 0.4rem 0.75rem;
+  background: var(--soft);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.result-text {
+  font-weight: 700;
+  margin: 0;
+}
+
+.result .points,
+.result .note {
+  margin: 0.2rem 0 0;
+}
+
+[data-result="correct"] {
+  border-left: 6px solid var(--ok);
+}
+
+[data-result="incorrect"] {
+  border-left: 6px dashed var(--bad);
+}
+
+[data-result="invalid"] {
+  border-left: 6px dotted var(--bad);
+}
+
+[data-result="unanswered"] {
+  border-left: 6px double var(--muted);
+}
+
+[data-result="not_graded"],
+[data-result="draft"] {
+  border-left: 3px solid var(--info);
+}
+
+.result[data-result="correct"] .result-text::before {
+  content: "\2713  ";
+  content: "\2713  " / "";
+}
+
+.result[data-result="incorrect"] .result-text::before,
+.result[data-result="invalid"] .result-text::before {
+  content: "\2717  ";
+  content: "\2717  " / "";
+}
+
+.task-results {
+  padding-left: 1.5rem;
+}
+
+.task-results li {
+  margin: 0.35rem 0;
+}
+
+/* Earlier attempts: one row each without list numbers, the facts on one line and the answer button below them
+   with room above it. A short answer sits to the right of the button, green when correct, red when not. */
+.history-list {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+}
+
+.history-list > li {
+  margin: 0.6rem 0;
+  padding: 0.55rem 0.75rem 0.6rem;
+  background: var(--soft);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.history-facts {
+  margin: 0;
+}
+
+.history-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  margin-top: 0.7rem;
+}
+
+.history-detail {
+  font-weight: 600;
+}
+
+.history-detail.is-correct {
+  color: var(--ok);
+}
+
+.history-detail.is-incorrect {
+  color: var(--bad);
+}
+
+.history-detail .option-label p {
+  display: inline;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------ reveals */
+
+details.reveal {
+  margin: 0.5rem 0;
+}
+
+details.reveal > summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+}
+
+.reveal {
+  margin: 0.5rem 0;
+}
+
+.reveal-toggle[aria-expanded="true"] {
+  background: var(--bg);
+}
+
+.reveal-body {
+  margin: 0.4rem 0 0.75rem;
+  padding: 0.4rem 0 0.4rem 1rem;
+  border-left: 3px solid var(--line);
+}
+
+/* While a timed attempt runs, its tasks hide hints, solutions, rubrics and the links to theory and
+   sources, which can point to an answer. */
+.is-locked .reveal,
+.is-locked .related {
+  display: none;
+}
+
+/* ------------------------------------------------------------ folded source list */
+
+.sources-details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0.35rem 0;
+}
+
+.sources-details[open] > summary {
+  margin-bottom: 0.5rem;
+}
+
+/* ------------------------------------------------------------ panels */
+
+.storage-line[data-status="unavailable"],
+.storage-line[data-status="write_failed"],
+.storage-line[data-status="conflict"],
+.storage-line[data-status="corrupt"] {
+  padding: 0.4rem 0.6rem;
+  border: 2px solid var(--warn);
+  border-radius: var(--radius);
+}
+
+.report-text {
+  width: 100%;
+  min-height: 14em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.88rem;
+}
+
+.progress-list {
+  padding-left: 1.3rem;
+}
+
+.source-list {
+  padding-left: 1.3rem;
+}
+
+.source-facts {
+  margin: 0.2rem 0;
+  padding-left: 1.2rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* ------------------------------------------------------------ small screens */
+
+@media (max-width: 480px) {
+  .course-title {
+    font-size: 1.5rem;
+  }
+
+  article.task,
+  article.teach-back,
+  section.assessment {
+    padding: 0.6rem 0.7rem 0.8rem;
+  }
+
+  .actions button {
+    flex: 1 1 auto;
+  }
+
+  .timerbar {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------ print (9.6) */
+
+@media print {
+  :root {
+    --bg: #ffffff;
+    --fg: #000000;
+    --muted: #333333;
+    --line: #999999;
+    --soft: #ffffff;
+    --code-bg: #ffffff;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+
+  .layout {
+    display: block;
+    padding: 0;
+  }
+
+  .toc,
+  .statusbar,
+  .skip-link,
+  .nojs-banner,
+  .app-error,
+  .module-nav,
+  button,
+  .assessment-controls,
+  .feedback,
+  .project-plan {
+    display: none !important;
+  }
+
+  /* Task controls print only results of finished attempts and their history (answer-bearing). */
+  .task-controls > :not(.result):not(.attempt-history) {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid #000000;
+  }
+
+  html.print-solutions [data-print-note="solutions-omitted"] {
+    display: none;
+  }
+
+  /* Without "include solutions" no answer-bearing content prints anywhere. */
+  html:not(.print-solutions) [data-answer-bearing],
+  html:not(.print-solutions) .assessment-results {
+    display: none !important;
+  }
+
+  /* An assessment with a timed attempt in progress never prints its answers. */
+  .is-locked [data-answer-bearing],
+  html.print-solutions .is-locked [data-answer-bearing] {
+    display: none !important;
+  }
+
+  html.print-solutions .reveal:not([hidden]) > .reveal-body,
+  html.print-solutions .reveal:not([hidden]) > .reveal-body[hidden] {
+    display: block !important;
+  }
+
+  .options-static[hidden],
+  .choice-note[hidden],
+  .numeric-note[hidden],
+  .observation-fields[hidden] {
+    display: block !important;
+  }
+
+  .table-wrap,
+  .code-wrap,
+  pre {
+    overflow: visible;
+  }
+
+  pre {
+    white-space: pre-wrap;
+  }
+
+  .code-wrap > pre {
+    width: auto;
+  }
+
+  pre,
+  table,
+  figure,
+  .result {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  article.task,
+  article.teach-back,
+  section.assessment {
+    border-color: #999999;
+  }
+}
+
+/* ------------------------------------------------------------ layout and parts */
+/* The page is centered and the content column is as wide as comfortable reading, so text fills its box
+   instead of leaving an empty band on the right. Each main part is its own box. */
+
+.site-header,
+.layout {
+  max-width: 70rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(14rem, 18rem) minmax(0, 48rem);
+    justify-content: center;
+    gap: 2rem;
+  }
+
+  .site-header {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+@media screen {
+  .toc,
+  main > section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  main > section {
+    margin: 0 0 3rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+
+  main > section:first-child {
+    margin-top: 0;
+  }
+
+  section.module {
+    border-top: 1px solid var(--line);
+  }
+
+  .stage {
+    margin: 3.5rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 3px solid var(--line);
+  }
+
+  .stage > h3 {
+    margin-top: 0;
+  }
+
+  .theory + .theory {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--line);
+  }
+
+  /* A new theory section starts with a marked heading, so the learner sees where the next topic begins. */
+  .theory > h4 {
+    margin-top: 0.25rem;
+    padding-left: 0.65rem;
+    border-left: 5px solid var(--accent);
+  }
+
+  .overview-part {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .overview-part > h3 {
+    margin-top: 0;
+  }
+
+  .overview .prose p,
+  .overview-part p {
+    margin: 0 0 0.75rem;
+  }
+
+  .overview .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.6rem;
+    margin: 0.75rem 0 0;
+  }
+
+  .overview .facts > div,
+  .module-header .facts > div {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .module-header .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  article.task,
+  section.assessment {
+    margin: 1.25rem 0;
+    padding: 0.9rem 1rem;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  article.teach-back {
+    margin: 0.75rem 0;
+    padding: 0.75rem 1rem;
+    background: var(--soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+  }
+
+  article.teach-back h4 {
+    margin: 0 0 0.25rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  article.teach-back .tb-prompt p {
+    margin: 0 0 0.4rem;
+    font-weight: 600;
+  }
+
+  .tb-theory .label {
+    display: inline;
+    margin: 0 0.4rem 0 0;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  /* Tools: three small boxes at the bottom of the page. */
+  section.feedback {
+    font-size: 0.95rem;
+  }
+
+  section.feedback > section {
+    margin: 0.75rem 0 0;
+    padding: 0.75rem 1rem;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  section.feedback h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1rem;
+  }
+}
+
+@media screen {
+  main > section > h2:first-child,
+  main > section > header:first-child > :first-child {
+    margin-top: 0;
+  }
+
+  .overview .facts {
+    align-items: stretch;
+  }
+
+  /* The subject is a sentence: it gets the whole row, the short facts share the next one. */
+  .overview .facts > div:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Phones: the boxes keep their frame but give the text more of the narrow width. */
+@media screen and (max-width: 599.98px) {
+  main > section {
+    padding: 1rem 0.75rem 1.25rem;
+  }
+
+  article.task,
+  section.assessment,
+  article.teach-back {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+  }
+
+  section.assessment article.task {
+    margin-left: -0.3rem;
+    margin-right: -0.3rem;
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:study-skill:state-schema:1.0.0",
+  "title": "Saved progress of a study guide",
+  "description": "What a guide stores in the browser and writes to a backup file (state_schema_version 1.0.0). It holds the learner's own work only: no course content, no answer keys and no images. Rules that depend on the course are listed in x-semantic-rules; the guide checks both when it loads or imports a file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "state_schema_version", "course_identity", "saved_at_ms", "section_progress", "teach_back_progress",
+    "task_attempts", "assessment_attempts", "project_notes", "review_sessions_completed", "manual_review_notes"
+  ],
+  "properties": {
+    "state_schema_version": { "const": "1.0.0" },
+    "course_identity": { "$ref": "#/$defs/CourseIdentity" },
+    "saved_at_ms": { "$ref": "#/$defs/Timestamp" },
+    "section_progress": { "type": "object", "maxProperties": 0 },
+    "teach_back_progress": { "type": "object", "maxProperties": 0 },
+    "task_attempts": { "type": "array", "maxItems": 5000, "items": { "$ref": "#/$defs/TaskAttempt" } },
+    "assessment_attempts": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/AssessmentAttempt" } },
+    "project_notes": { "$ref": "#/$defs/ProjectPlanningOrNull" },
+    "review_sessions_completed": { "type": "array", "maxItems": 0 },
+    "manual_review_notes": { "type": "array", "maxItems": 0 }
+  },
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "maxLength": 64,
+      "not": { "enum": ["constructor", "prototype", "__proto__"] }
+    },
+    "RecordId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$", "minLength": 3, "maxLength": 64 },
+    "Timestamp": { "type": "integer", "minimum": 0, "maximum": 8640000000000000 },
+    "CourseIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["course_id", "course_revision", "schema_version", "content_hash"],
+      "properties": {
+        "course_id": { "$ref": "#/$defs/Id" },
+        "course_revision": { "type": "string", "pattern": "^[1-9][0-9]{0,8}$" },
+        "schema_version": { "const": "1.0.0" },
+        "content_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "ProjectPlanningOrNull": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["project_title", "planning_notes", "updated_at_ms"],
+      "properties": {
+        "project_title": { "type": "string", "maxLength": 300 },
+        "planning_notes": { "type": "string", "maxLength": 50000 },
+        "updated_at_ms": { "type": ["integer", "null"], "minimum": 0, "maximum": 8640000000000000 }
+      }
+    },
+    "Answer": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "single_choice", "multiple_choice", "numeric", "open_response", "code_submission",
+            "practical_evidence", "project_milestone"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "single_choice" } }, "required": ["kind"] },
+          "then": {
+            "additionalProperties": false,
+            "required": ["kind", "option_id"],
+            "properties": {
+              "kind": { "const": "single_choice" },
+              "option_id": { "type": ["string", "null"], "pattern": "^[a-z][a-z0-9_-]*$", "maxLength": 64 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "multiple_choice" } }, "required": ["kind"] },
+          "then": {
+            "additionalProperties": false,
+            "required": ["kind", "option_ids"],
+            "properties": {
+              "kind": { "const": "multiple_choice" },
+              "option_ids": { "type": "array", "maxItems": 12, "uniqueItems": true, "items": { "$ref": "#/$defs/Id" } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "numeric" } }, "required": ["kind"] },
+          "then": {
+            "additionalProperties": false,
+            "required": ["kind", "raw"],
+            "properties": { "kind": { "const": "numeric" }, "raw": { "type": "string", "maxLength": 200 } }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "open_response" } }, "required": ["kind"] },
+          "then": {
+            "additionalProperties": false,
+            "required": ["kind", "text"],
+            "properties": { "kind": { "const": "open_response" }, "text": { "type": "string", "maxLength": 50000 } }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "code_submission" } }, "required": ["kind"] },
+          "then": {
+            "additionalProperties": false,
+            "required": ["kind", "text", "evidence_notes"],
+            "properties": {
+              "kind": { "const": "code_submission" },
+              "text": { "type": "string", "maxLength": 50000 },
+              "evidence_notes": { "type": "string", "maxLength": 20000 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "practical_evidence" } }, "required": ["kind"] },
+          "then": {
+            "additionalProperties": false,
+            "required": ["kind", "text", "observations"],
+            "properties": {
+              "kind": { "const": "practical_evidence" },
+              "text": { "type": "string", "maxLength": 50000 },
+              "observations": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1, "maxLength": 300 },
+                "additionalProperties": { "type": "string", "maxLength": 20000 }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "project_milestone" } }, "required": ["kind"] },
+          "then": {
+            "additionalProperties": false,
+            "required": ["kind", "text", "evidence_references"],
+            "properties": {
+              "kind": { "const": "project_milestone" },
+              "text": { "type": "string", "maxLength": 50000 },
+              "evidence_references": {
+                "type": "array",
+                "maxItems": 100,
+                "items": { "type": "string", "minLength": 1, "maxLength": 1000, "pattern": "\\S" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SupportReference": {
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "enum": ["hint", "solution"] } },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "hint" } }, "required": ["type"] },
+          "then": {
+            "additionalProperties": false,
+            "required": ["type", "index"],
+            "properties": { "type": { "const": "hint" }, "index": { "type": "integer", "minimum": 0, "maximum": 9 } }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "solution" } }, "required": ["type"] },
+          "then": { "additionalProperties": false, "required": ["type"], "properties": { "type": { "const": "solution" } } }
+        }
+      ]
+    },
+    "SupportList": { "type": "array", "maxItems": 11, "items": { "$ref": "#/$defs/SupportReference" } },
+    "TaskAttempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attempt_id", "task_id", "created_at_ms", "updated_at_ms", "answer", "support_used", "status"],
+      "properties": {
+        "attempt_id": { "$ref": "#/$defs/RecordId" },
+        "task_id": { "$ref": "#/$defs/Id" },
+        "created_at_ms": { "$ref": "#/$defs/Timestamp" },
+        "updated_at_ms": { "$ref": "#/$defs/Timestamp" },
+        "answer": { "$ref": "#/$defs/Answer" },
+        "support_used": { "$ref": "#/$defs/SupportList" },
+        "status": { "enum": ["draft", "finalized"] }
+      }
+    },
+    "AssessmentAttempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attempt_id", "assessment_id", "mode", "status", "started_at_ms", "duration_seconds", "deadline_ms",
+        "completed_at_ms", "task_order", "answers", "support_used", "timing_status"
+      ],
+      "properties": {
+        "attempt_id": { "$ref": "#/$defs/RecordId" },
+        "assessment_id": { "$ref": "#/$defs/Id" },
+        "mode": { "enum": ["timed", "practice"] },
+        "status": { "enum": ["in_progress", "submitted", "expired", "abandoned"] },
+        "started_at_ms": { "$ref": "#/$defs/Timestamp" },
+        "duration_seconds": { "type": ["integer", "null"], "minimum": 1, "maximum": 36000 },
+        "deadline_ms": { "type": ["integer", "null"], "minimum": 0, "maximum": 8640000000000000 },
+        "completed_at_ms": { "type": ["integer", "null"], "minimum": 0, "maximum": 8640000000000000 },
+        "task_order": { "type": "array", "minItems": 1, "maxItems": 500, "uniqueItems": true, "items": { "$ref": "#/$defs/Id" } },
+        "answers": { "type": "object", "propertyNames": { "$ref": "#/$defs/Id" }, "additionalProperties": { "$ref": "#/$defs/Answer" } },
+        "support_used": { "type": "object", "propertyNames": { "$ref": "#/$defs/Id" }, "additionalProperties": { "$ref": "#/$defs/SupportList" } },
+        "timing_status": { "enum": ["normal", "unreliable", "not_applicable"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "mode": { "const": "timed" } }, "required": ["mode"] },
+          "then": {
+            "properties": {
+              "duration_seconds": { "type": "integer" },
+              "deadline_ms": { "type": "integer" },
+              "timing_status": { "enum": ["normal", "unreliable"] },
+              "support_used": { "type": "object", "additionalProperties": { "maxItems": 0 } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "mode": { "const": "practice" } }, "required": ["mode"] },
+          "then": {
+            "properties": {
+              "duration_seconds": { "type": "null" },
+              "deadline_ms": { "type": "null" },
+              "timing_status": { "const": "not_applicable" },
+              "status": { "enum": ["in_progress", "submitted", "abandoned"] }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "status": { "const": "in_progress" } }, "required": ["status"] },
+          "then": { "properties": { "completed_at_ms": { "type": "null" } } }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["submitted", "expired", "abandoned"] } }, "required": ["status"] },
+          "then": { "properties": { "completed_at_ms": { "type": "integer" } } }
+        }
+      ]
+    }
+  },
+  "x-semantic-rules": [
+    "course_identity equals the guide's embedded build manifest (course_id, course_revision, schema_version, content_hash).",
+    "section_progress, teach_back_progress, review_sessions_completed and manual_review_notes are always empty. Earlier versions of the guide used them; they are kept so the format is unchanged, and whatever an older backup holds there is dropped on import.",
+    "attempt_id values are unique across task_attempts and assessment_attempts.",
+    "A task attempt references a task whose role is not module_exam or final_exam; its answer.kind equals the task kind; created_at_ms <= updated_at_ms.",
+    "For each task, at most one task attempt is a draft, and it is that task's last attempt in array order.",
+    "Choice answers use option IDs of that task; text lengths do not exceed the task's max_characters; observation keys are the task's observation_fields.",
+    "Support references point to existing hints of that task, never repeat, and contain the solution at most once.",
+    "An assessment attempt references an existing assessment; task_order equals that assessment's task_ids exactly (same members, same order).",
+    "Assessment answers and support_used keys belong to task_order; answer kinds and options agree with the tasks.",
+    "Timed attempts: deadline_ms = started_at_ms + duration_seconds * 1000; support_used lists are empty.",
+    "submitted and abandoned timed attempts have started_at_ms <= completed_at_ms < deadline_ms; expired attempts are timed and have completed_at_ms = deadline_ms; practice terminal attempts have completed_at_ms >= started_at_ms.",
+    "At most one in_progress attempt per assessment, and at most one in_progress timed attempt in the whole state.",
+    "A task attempt of a manually graded task is always a draft: an open answer is never handed in.",
+    "project_notes is null unless the course practice_mode is project."
+  ]
+}

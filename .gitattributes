@@ -1,0 +1,6 @@
+# The same line endings on every system. The ZIP file and the examples are compared byte by byte.
+* text=auto eol=lf
+
+# Do not count these in the language statistics on GitHub.
+examples/*.html linguist-generated
+study/scripts/_vendor/** linguist-vendored

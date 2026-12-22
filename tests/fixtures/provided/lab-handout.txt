@@ -1,0 +1,14 @@
+Lab handout: measuring current and voltage (engineering fixture)
+
+Equipment: one 9 V battery with a snap connector, one 1 kOhm resistor (bands brown, black, red, gold: 1 kOhm with a
+tolerance of 5 %), a breadboard, jumper wires and a digital multimeter.
+
+1. Build the circuit: connect the resistor across the battery on the breadboard.
+2. Voltage: set the multimeter to DC volts and hold the probes across the resistor, so that the meter is in parallel
+   with it. Write down the reading with its unit.
+3. Current: set the multimeter to DC milliamperes and move the red probe to the mA socket. Open the circuit and insert
+   the meter so that the current flows through it, in series with the resistor. Write down the reading.
+4. Compare: compute R = V / I from your two readings and compare the result with 1 kOhm.
+
+Safety: disconnect the battery before you change the circuit. A voltmeter is connected in parallel and an ammeter in
+series. Never connect the meter in current mode directly across the battery.

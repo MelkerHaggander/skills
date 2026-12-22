@@ -1,0 +1,610 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:study-skill:content-schema:1.0.0",
+  "title": "Study course content",
+  "description": "Canonical course JSON for the Study skill, schema_version 1.0.0. Uses only this keyword subset: type, properties, required, additionalProperties, propertyNames, enum, const, pattern, minLength, maxLength, minimum, maximum, exclusiveMinimum, minItems, maxItems, uniqueItems, items, $ref, $defs, allOf, if, then, not. Cross-object rules (references, coverage, mode structure, ID uniqueness, label placeholders) are enforced by scripts/validate_study.py and documented in references/course-json.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "course_id", "course_revision", "metadata", "preferences_applied", "ui_labels",
+    "objectives", "sources", "assets", "modules", "tasks", "assessments", "project_brief", "limitations"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "course_id": { "$ref": "#/$defs/Id" },
+    "course_revision": { "type": "string", "pattern": "^[1-9][0-9]{0,8}$" },
+    "metadata": { "$ref": "#/$defs/Metadata" },
+    "preferences_applied": { "$ref": "#/$defs/PreferencesApplied" },
+    "ui_labels": { "$ref": "#/$defs/UiLabels" },
+    "objectives": { "type": "array", "minItems": 1, "maxItems": 200, "items": {"$ref": "#/$defs/Objective"} },
+    "sources": { "type": "array", "maxItems": 500, "items": {"$ref": "#/$defs/Source"} },
+    "assets": { "type": "array", "maxItems": 200, "items": {"$ref": "#/$defs/Asset"} },
+    "modules": { "type": "array", "minItems": 1, "maxItems": 50, "items": {"$ref": "#/$defs/Module"} },
+    "tasks": { "type": "array", "minItems": 1, "maxItems": 3000, "items": {"$ref": "#/$defs/Task"} },
+    "assessments": { "type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/Assessment"} },
+    "project_brief": { "$ref": "#/$defs/ProjectBriefOrNull" },
+    "limitations": { "type": "array", "maxItems": 50, "items": {"$ref": "#/$defs/NonEmptyText"} }
+  },
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "maxLength": 64,
+      "not": { "enum": ["constructor", "prototype", "__proto__"] }
+    },
+    "IdArray": { "type": "array", "maxItems": 500, "uniqueItems": true, "items": {"$ref": "#/$defs/Id"} },
+    "NonEmptyIdArray": { "type": "array", "minItems": 1, "maxItems": 500, "uniqueItems": true, "items": {"$ref": "#/$defs/Id"} },
+    "ShortText": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" },
+    "NullableShortText": { "type": ["string", "null"], "minLength": 1, "maxLength": 300, "pattern": "\\S" },
+    "NonEmptyText": { "type": "string", "minLength": 1, "maxLength": 2000, "pattern": "\\S" },
+    "Markdown": { "type": "string", "maxLength": 60000 },
+    "NonEmptyMarkdown": { "type": "string", "minLength": 1, "maxLength": 60000, "pattern": "\\S" },
+    "MarkdownArray": { "type": "array", "maxItems": 50, "items": {"$ref": "#/$defs/NonEmptyMarkdown"} },
+    "MinutesRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max"],
+      "properties": {
+        "min": { "type": "integer", "minimum": 0, "maximum": 100000 },
+        "max": { "type": "integer", "minimum": 0, "maximum": 100000 }
+      }
+    },
+    "Metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title", "subject", "language", "practice_mode", "learner_level", "scope_md", "out_of_scope_md",
+        "prerequisites_md", "required_resources_md", "estimated_minutes", "how_to_study_md", "material_policy",
+        "curriculum"
+      ],
+      "properties": {
+        "title": { "$ref": "#/$defs/ShortText" },
+        "subject": { "$ref": "#/$defs/NonEmptyText" },
+        "language": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$", "maxLength": 35 },
+        "practice_mode": { "enum": ["exercises", "exam", "project"] },
+        "learner_level": { "enum": ["beginner", "some_experience", "basics_established", "experienced", "unsure"] },
+        "scope_md": { "$ref": "#/$defs/NonEmptyMarkdown" },
+        "out_of_scope_md": { "$ref": "#/$defs/Markdown" },
+        "prerequisites_md": { "$ref": "#/$defs/NonEmptyMarkdown" },
+        "required_resources_md": { "$ref": "#/$defs/NonEmptyMarkdown" },
+        "estimated_minutes": { "$ref": "#/$defs/MinutesRange" },
+        "how_to_study_md": { "$ref": "#/$defs/NonEmptyMarkdown" },
+        "material_policy": { "enum": ["materials_only", "materials_primary", "open_research"] },
+        "curriculum": { "$ref": "#/$defs/CurriculumOrNull" }
+      }
+    },
+    "CurriculumOrNull": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["country", "program", "course_name", "syllabus_version", "source_ids", "alignment_note_md"],
+      "properties": {
+        "country": { "$ref": "#/$defs/NullableShortText" },
+        "program": { "$ref": "#/$defs/NullableShortText" },
+        "course_name": { "$ref": "#/$defs/ShortText" },
+        "syllabus_version": { "$ref": "#/$defs/NullableShortText" },
+        "source_ids": { "$ref": "#/$defs/IdArray" },
+        "alignment_note_md": { "$ref": "#/$defs/NonEmptyMarkdown" }
+      }
+    },
+    "PreferencesApplied": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["explanation_style", "detail_level", "example_contexts", "visual_support", "education_context"],
+      "properties": {
+        "explanation_style": { "enum": ["stepwise", "example_first", "concept_first"] },
+        "detail_level": { "enum": ["concise", "balanced", "thorough"] },
+        "example_contexts": { "type": "array", "maxItems": 20, "uniqueItems": true, "items": {"$ref": "#/$defs/ShortText"} },
+        "visual_support": { "enum": ["minimal", "when_helpful", "frequent"] },
+        "education_context": { "$ref": "#/$defs/NullableShortText" }
+      }
+    },
+    "Objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "observable_outcome", "core", "prerequisite_objective_ids", "success_criteria"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "title": { "$ref": "#/$defs/ShortText" },
+        "observable_outcome": { "$ref": "#/$defs/NonEmptyText" },
+        "core": { "type": "boolean" },
+        "prerequisite_objective_ids": { "$ref": "#/$defs/IdArray" },
+        "success_criteria": { "type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/NonEmptyText"} }
+      }
+    },
+    "Source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "kind", "title", "publisher_or_author", "url", "file_name", "locator", "published_or_updated",
+        "version", "accessed_on", "status", "use_note"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "kind": { "enum": ["web", "provided_file", "provided_text"] },
+        "title": { "$ref": "#/$defs/ShortText" },
+        "publisher_or_author": { "$ref": "#/$defs/NullableShortText" },
+        "url": { "type": ["string", "null"], "maxLength": 2000, "pattern": "^https?://[^\\s<>\"]+$" },
+        "file_name": { "$ref": "#/$defs/NullableShortText" },
+        "locator": { "$ref": "#/$defs/NullableShortText" },
+        "published_or_updated": { "$ref": "#/$defs/NullableShortText" },
+        "version": { "$ref": "#/$defs/NullableShortText" },
+        "accessed_on": { "type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "status": { "enum": ["consulted", "provided", "optional_unverified"] },
+        "use_note": { "$ref": "#/$defs/NonEmptyText" }
+      }
+    },
+    "Asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "path", "mime_type", "alt_text", "caption_md", "source_ids"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "kind": { "enum": ["svg", "raster"] },
+        "path": {
+          "type": "string",
+          "maxLength": 255,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9_][A-Za-z0-9._-]*)*$"
+        },
+        "mime_type": { "enum": ["image/svg+xml", "image/png", "image/jpeg", "image/webp", "image/gif"] },
+        "alt_text": { "$ref": "#/$defs/NonEmptyText" },
+        "caption_md": { "$ref": "#/$defs/Markdown" },
+        "source_ids": { "$ref": "#/$defs/IdArray" }
+      }
+    },
+    "Module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "title", "summary_md", "estimated_minutes", "objective_ids", "prerequisite_module_ids",
+        "recall_task_ids", "theory_sections", "teach_back_items", "application_task_ids", "assessment_ids"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "title": { "$ref": "#/$defs/ShortText" },
+        "summary_md": { "$ref": "#/$defs/NonEmptyMarkdown" },
+        "estimated_minutes": { "$ref": "#/$defs/MinutesRange" },
+        "objective_ids": { "$ref": "#/$defs/NonEmptyIdArray" },
+        "prerequisite_module_ids": { "$ref": "#/$defs/IdArray" },
+        "recall_task_ids": { "$ref": "#/$defs/IdArray" },
+        "theory_sections": { "type": "array", "minItems": 1, "maxItems": 40, "items": {"$ref": "#/$defs/TheorySection"} },
+        "teach_back_items": { "type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/TeachBack"} },
+        "application_task_ids": { "$ref": "#/$defs/NonEmptyIdArray" },
+        "assessment_ids": { "$ref": "#/$defs/IdArray" }
+      }
+    },
+    "TheorySection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "title", "objective_ids", "body_md", "worked_examples_md", "misconceptions_md",
+        "microcheck_task_ids", "asset_ids", "source_ids"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "title": { "$ref": "#/$defs/ShortText" },
+        "objective_ids": { "$ref": "#/$defs/NonEmptyIdArray" },
+        "body_md": { "$ref": "#/$defs/NonEmptyMarkdown" },
+        "worked_examples_md": { "$ref": "#/$defs/MarkdownArray" },
+        "misconceptions_md": { "$ref": "#/$defs/MarkdownArray" },
+        "microcheck_task_ids": { "$ref": "#/$defs/IdArray" },
+        "asset_ids": { "$ref": "#/$defs/IdArray" },
+        "source_ids": { "$ref": "#/$defs/IdArray" }
+      }
+    },
+    "TeachBack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "objective_ids", "prompt_md", "theory_section_ids"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "objective_ids": { "$ref": "#/$defs/NonEmptyIdArray" },
+        "prompt_md": { "$ref": "#/$defs/NonEmptyMarkdown" },
+        "theory_section_ids": { "$ref": "#/$defs/NonEmptyIdArray" }
+      }
+    },
+    "ChoiceOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label_md"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "label_md": { "type": "string", "minLength": 1, "maxLength": 2000, "pattern": "\\S" }
+      }
+    },
+    "ChoiceSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["options"],
+      "properties": {
+        "options": { "type": "array", "minItems": 2, "maxItems": 12, "items": {"$ref": "#/$defs/ChoiceOption"} }
+      }
+    },
+    "NumericSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit_label", "allow_scientific_notation"],
+      "properties": {
+        "unit_label": { "type": ["string", "null"], "minLength": 1, "maxLength": 40, "pattern": "\\S" },
+        "allow_scientific_notation": { "type": "boolean" }
+      }
+    },
+    "MaxCharacters": { "type": "integer", "minimum": 1, "maximum": 50000 },
+    "OpenSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_characters"],
+      "properties": { "max_characters": {"$ref": "#/$defs/MaxCharacters"} }
+    },
+    "CodeSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["language", "max_characters", "execution_environment_md"],
+      "properties": {
+        "language": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[A-Za-z0-9][A-Za-z0-9 +#._-]*$" },
+        "max_characters": { "$ref": "#/$defs/MaxCharacters" },
+        "execution_environment_md": { "$ref": "#/$defs/NonEmptyMarkdown" }
+      }
+    },
+    "PracticalSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_characters", "observation_fields"],
+      "properties": {
+        "max_characters": { "$ref": "#/$defs/MaxCharacters" },
+        "observation_fields": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ShortText", "not": {"enum": ["constructor", "prototype", "__proto__"]} }
+        }
+      }
+    },
+    "ProjectSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_characters", "deliverables"],
+      "properties": {
+        "max_characters": { "$ref": "#/$defs/MaxCharacters" },
+        "deliverables": { "type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/NonEmptyText"} }
+      }
+    },
+    "Points": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+    "SingleChoiceRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "correct_option_id"],
+      "properties": { "type": {"const": "single_choice"}, "correct_option_id": {"$ref": "#/$defs/Id"} }
+    },
+    "MultipleChoiceRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "correct_option_ids"],
+      "properties": { "type": {"const": "multiple_choice"}, "correct_option_ids": {"$ref": "#/$defs/NonEmptyIdArray"} }
+    },
+    "NumericRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "expected", "absolute_tolerance", "relative_tolerance"],
+      "properties": {
+        "type": { "const": "numeric" },
+        "expected": { "type": "number", "minimum": -1e+300, "maximum": 1e+300 },
+        "absolute_tolerance": { "type": "number", "minimum": 0, "maximum": 1e+300 },
+        "relative_tolerance": { "type": "number", "minimum": 0, "maximum": 1000 }
+      }
+    },
+    "AutomaticSingleChoiceGrading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "max_points", "rule"],
+      "properties": {
+        "method": { "const": "automatic" },
+        "max_points": { "$ref": "#/$defs/Points" },
+        "rule": { "$ref": "#/$defs/SingleChoiceRule" }
+      }
+    },
+    "AutomaticMultipleChoiceGrading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "max_points", "rule"],
+      "properties": {
+        "method": { "const": "automatic" },
+        "max_points": { "$ref": "#/$defs/Points" },
+        "rule": { "$ref": "#/$defs/MultipleChoiceRule" }
+      }
+    },
+    "AutomaticNumericGrading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "max_points", "rule"],
+      "properties": {
+        "method": { "const": "automatic" },
+        "max_points": { "$ref": "#/$defs/Points" },
+        "rule": { "$ref": "#/$defs/NumericRule" }
+      }
+    },
+    "RubricCriterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "description", "needs_work", "meets_goal", "extends_goal"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "description": { "$ref": "#/$defs/NonEmptyText" },
+        "needs_work": { "$ref": "#/$defs/NonEmptyText" },
+        "meets_goal": { "$ref": "#/$defs/NonEmptyText" },
+        "extends_goal": { "$ref": "#/$defs/NonEmptyText" }
+      }
+    },
+    "ManualGrading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "rubric"],
+      "properties": {
+        "method": { "const": "manual" },
+        "rubric": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["criteria"],
+          "properties": {
+            "criteria": { "type": "array", "minItems": 1, "maxItems": 12, "items": {"$ref": "#/$defs/RubricCriterion"} }
+          }
+        }
+      }
+    },
+    "Task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "module_id", "kind", "role", "objective_ids", "prompt_md", "response_instructions_md",
+        "theory_section_ids", "source_ids", "hints_md", "solution_md", "answer_spec", "grading"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "module_id": { "$ref": "#/$defs/Id" },
+        "kind": {
+          "enum": [
+            "single_choice", "multiple_choice", "numeric", "open_response", "code_submission",
+            "practical_evidence", "project_milestone"
+          ]
+        },
+        "role": { "enum": ["microcheck", "application", "review", "module_exam", "final_exam"] },
+        "objective_ids": { "$ref": "#/$defs/NonEmptyIdArray" },
+        "prompt_md": { "$ref": "#/$defs/NonEmptyMarkdown" },
+        "response_instructions_md": { "$ref": "#/$defs/NonEmptyMarkdown" },
+        "theory_section_ids": { "$ref": "#/$defs/IdArray" },
+        "source_ids": { "$ref": "#/$defs/IdArray" },
+        "hints_md": { "type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/NonEmptyMarkdown"} },
+        "solution_md": { "$ref": "#/$defs/NonEmptyMarkdown" },
+        "answer_spec": { "type": "object" },
+        "grading": { "type": "object" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": {"kind": {"const": "single_choice"}}, "required": ["kind"] },
+          "then": {
+            "properties": {
+              "answer_spec": { "$ref": "#/$defs/ChoiceSpec" },
+              "grading": { "$ref": "#/$defs/AutomaticSingleChoiceGrading" }
+            }
+          }
+        },
+        {
+          "if": { "properties": {"kind": {"const": "multiple_choice"}}, "required": ["kind"] },
+          "then": {
+            "properties": {
+              "answer_spec": { "$ref": "#/$defs/ChoiceSpec" },
+              "grading": { "$ref": "#/$defs/AutomaticMultipleChoiceGrading" }
+            }
+          }
+        },
+        {
+          "if": { "properties": {"kind": {"const": "numeric"}}, "required": ["kind"] },
+          "then": {
+            "properties": {
+              "answer_spec": { "$ref": "#/$defs/NumericSpec" },
+              "grading": { "$ref": "#/$defs/AutomaticNumericGrading" }
+            }
+          }
+        },
+        {
+          "if": { "properties": {"kind": {"const": "open_response"}}, "required": ["kind"] },
+          "then": {
+            "properties": { "answer_spec": {"$ref": "#/$defs/OpenSpec"}, "grading": {"$ref": "#/$defs/ManualGrading"} }
+          }
+        },
+        {
+          "if": { "properties": {"kind": {"const": "code_submission"}}, "required": ["kind"] },
+          "then": {
+            "properties": { "answer_spec": {"$ref": "#/$defs/CodeSpec"}, "grading": {"$ref": "#/$defs/ManualGrading"} }
+          }
+        },
+        {
+          "if": { "properties": {"kind": {"const": "practical_evidence"}}, "required": ["kind"] },
+          "then": {
+            "properties": { "answer_spec": {"$ref": "#/$defs/PracticalSpec"}, "grading": {"$ref": "#/$defs/ManualGrading"} }
+          }
+        },
+        {
+          "if": { "properties": {"kind": {"const": "project_milestone"}}, "required": ["kind"] },
+          "then": {
+            "properties": { "answer_spec": {"$ref": "#/$defs/ProjectSpec"}, "grading": {"$ref": "#/$defs/ManualGrading"} }
+          }
+        }
+      ]
+    },
+    "Assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "title", "kind", "module_ids", "task_ids", "default_duration_minutes", "allowed_aids_md",
+        "instructions_md"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "title": { "$ref": "#/$defs/ShortText" },
+        "kind": { "enum": ["module_exam", "final_exam"] },
+        "module_ids": { "$ref": "#/$defs/NonEmptyIdArray" },
+        "task_ids": { "$ref": "#/$defs/NonEmptyIdArray" },
+        "default_duration_minutes": { "type": "integer", "minimum": 1, "maximum": 600 },
+        "allowed_aids_md": { "$ref": "#/$defs/NonEmptyMarkdown" },
+        "instructions_md": { "$ref": "#/$defs/NonEmptyMarkdown" }
+      }
+    },
+    "ProjectBriefOrNull": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": [
+        "title", "context_md", "learner_project_known", "project_options_md", "selection_template_md",
+        "objective_ids", "milestone_task_ids", "supplemental_task_ids", "submission_instructions_md"
+      ],
+      "properties": {
+        "title": { "$ref": "#/$defs/ShortText" },
+        "context_md": { "$ref": "#/$defs/NonEmptyMarkdown" },
+        "learner_project_known": { "type": "boolean" },
+        "project_options_md": { "$ref": "#/$defs/MarkdownArray" },
+        "selection_template_md": { "$ref": "#/$defs/Markdown" },
+        "objective_ids": { "$ref": "#/$defs/NonEmptyIdArray" },
+        "milestone_task_ids": { "$ref": "#/$defs/NonEmptyIdArray" },
+        "supplemental_task_ids": { "$ref": "#/$defs/IdArray" },
+        "submission_instructions_md": { "$ref": "#/$defs/NonEmptyMarkdown" }
+      }
+    },
+    "Label": { "type": "string", "minLength": 1, "maxLength": 2000, "pattern": "\\S" },
+    "UiLabels": {
+      "description": "Generated from the keys of assets/ui-labels.json. Do not edit by hand.",
+      "type": "object",
+      "required": [
+        "app_name", "skip_to_content", "noscript_message", "app_failed", "app_error", "contents",
+        "show_contents", "hide_contents", "toc_parts", "overview", "final_review", "sources",
+        "saving_feedback_print", "module_n", "module_n_of_total", "previous_module", "next_module",
+        "module_navigation", "stage_n", "stage_theory", "stage_teach_back", "stage_application",
+        "stage_theory_intro", "stage_teach_back_intro", "stage_application_intro", "retrieval_heading",
+        "retrieval_intro", "worked_example", "common_mistake", "related_theory", "subject_label", "scope",
+        "objectives", "prerequisites", "required_resources", "estimated_time", "time_range", "time_about",
+        "time_hours_minutes", "time_hours", "time_minutes", "practice_mode", "mode_exercises", "mode_exam",
+        "mode_project", "learner_level", "level_beginner", "level_some_experience", "level_basics_established",
+        "level_experienced", "level_unsure", "how_to_study", "how_to_study_cycle", "curriculum_alignment",
+        "material_policy", "policy_materials_only", "policy_materials_primary", "policy_open_research",
+        "task_check", "task_exercise", "task_review", "task_question", "task_milestone", "task_project_task",
+        "your_answer", "your_response", "your_code", "execution_notes", "execution_environment",
+        "observations_heading", "evidence_references", "evidence_too_many", "deliverables", "choose_one",
+        "select_all_that_apply", "numeric_help", "numeric_help_scientific", "unit", "character_count",
+        "over_limit", "show_hint_n", "hide_hint_n", "show_solution", "hide_solution", "show_rubric",
+        "hide_rubric", "solution", "rubric", "rubric_region", "region_code", "region_table",
+        "rubric_criterion", "level_needs_work", "level_meets_goal", "level_extends_goal", "correct_answer",
+        "correct_answers", "expected_value", "accepted_range", "check_answer", "retry", "answer_required",
+        "result_correct", "result_incorrect", "result_unanswered", "result_invalid", "result_not_graded",
+        "attempt_n", "status_draft", "status_finished", "status_answered", "support_used", "support_none",
+        "support_hint_n", "support_solution", "retry_not_independent", "open_answer_note", "teach_back_n",
+        "module_exam", "final_exam", "assessment_scope", "question_count", "default_duration",
+        "duration_minutes", "duration_invalid", "allowed_aids", "grading_approach", "grading_approach_text",
+        "start_exam", "start_practice", "submit", "abandon_attempt", "abandon_confirm", "confirm", "cancel",
+        "time_remaining", "timed_attempt", "practice_attempt", "status_in_progress", "status_submitted",
+        "status_expired", "status_abandoned", "answers_hidden_during_attempt",
+        "timed_attempt_active_elsewhere", "attempt_in_progress_continue", "announce_started",
+        "announce_started_one", "announce_minutes_left", "announce_one_minute", "announce_expired", "results",
+        "objective_subtotal", "unanswered_invalid_count", "open_answers_count", "not_overall_grade",
+        "no_answer_given", "attempt_history", "attempt_list", "view_results", "hide_results", "view_answer",
+        "hide_answer", "retake_timed", "retake_practice", "timing_unreliable", "attempt_restored",
+        "attempt_expired_while_closed", "attempt_not_recoverable", "attempt_limit", "started_at",
+        "finished_at", "question_navigation", "go_to_question", "submit_blocked_over_limit",
+        "overlimit_not_included", "exam_practice_note", "storage_status", "storage_saved", "storage_saved_at",
+        "storage_pending", "storage_unavailable", "storage_write_failed", "storage_conflict",
+        "storage_conflict_keep", "storage_conflict_load", "storage_conflict_load_confirm", "storage_corrupt",
+        "storage_corrupt_export", "storage_corrupt_discard", "storage_corrupt_discard_confirm",
+        "storage_not_saved_yet", "save_backup", "import_backup", "backup_created", "backup_failed",
+        "choose_backup_file", "import_summary", "import_replace_warning", "replace_progress",
+        "save_current_first", "import_done_saved", "import_done_memory", "import_cancelled", "import_rejected",
+        "import_reason_too_large", "import_reason_not_json", "import_reason_wrong_course",
+        "import_reason_unsupported_version", "import_reason_invalid", "import_reason_read_failed",
+        "report_heading", "report_items_legend", "report_select_all", "report_create", "report_copy",
+        "report_copied", "report_copy_manually", "report_download", "report_text_label",
+        "report_nothing_selected", "report_blocked_timed", "report_excluded_timed", "report_no_work",
+        "rpt_title", "rpt_reviewer_note", "rpt_course", "rpt_course_id", "rpt_revision", "rpt_content_hash",
+        "rpt_language", "rpt_created", "rpt_summary", "rpt_item", "rpt_attempt_kind", "rpt_kind_untimed_task",
+        "rpt_kind_timed", "rpt_kind_practice", "rpt_partial", "rpt_status", "rpt_module", "rpt_objectives",
+        "rpt_task", "rpt_response_instructions", "rpt_learner_response", "rpt_untrusted",
+        "rpt_execution_notes", "rpt_evidence_references", "rpt_support", "rpt_expected", "rpt_result",
+        "rpt_automatic_result", "rpt_manual_pending", "rpt_theory", "rpt_source_status_provided",
+        "rpt_missing", "rpt_missing_execution", "rpt_missing_files", "rpt_missing_observations",
+        "rpt_missing_none", "rpt_whole_course", "rpt_attachment_hint", "print_heading",
+        "print_include_solutions", "print_button", "print_active_attempt_note", "print_solutions_omitted",
+        "progress_heading", "progress_tasks", "progress_review", "progress_not_mastery", "project_brief",
+        "project_context", "project_options", "project_choose", "project_yours", "project_milestones",
+        "project_supplemental", "project_submission", "project_plan", "project_title", "planning_notes",
+        "coverage_checklist", "coverage_intro", "coverage_objective", "coverage_none",
+        "source_status_consulted", "source_status_provided", "source_status_optional", "source_accessed",
+        "source_version", "source_published", "source_locator", "source_file", "online_resource", "no_sources",
+        "sources_list", "decimal_separator", "list_separator"
+      ],
+      "propertyNames": {
+        "enum": [
+          "app_name", "skip_to_content", "noscript_message", "app_failed", "app_error", "contents",
+          "show_contents", "hide_contents", "toc_parts", "overview", "final_review", "sources",
+          "saving_feedback_print", "module_n", "module_n_of_total", "previous_module", "next_module",
+          "module_navigation", "stage_n", "stage_theory", "stage_teach_back", "stage_application",
+          "stage_theory_intro", "stage_teach_back_intro", "stage_application_intro", "retrieval_heading",
+          "retrieval_intro", "worked_example", "common_mistake", "related_theory", "subject_label", "scope",
+          "objectives", "prerequisites", "required_resources", "estimated_time", "time_range", "time_about",
+          "time_hours_minutes", "time_hours", "time_minutes", "practice_mode", "mode_exercises", "mode_exam",
+          "mode_project", "learner_level", "level_beginner", "level_some_experience",
+          "level_basics_established", "level_experienced", "level_unsure", "how_to_study",
+          "how_to_study_cycle", "curriculum_alignment", "material_policy", "policy_materials_only",
+          "policy_materials_primary", "policy_open_research", "task_check", "task_exercise", "task_review",
+          "task_question", "task_milestone", "task_project_task", "your_answer", "your_response", "your_code",
+          "execution_notes", "execution_environment", "observations_heading", "evidence_references",
+          "evidence_too_many", "deliverables", "choose_one", "select_all_that_apply", "numeric_help",
+          "numeric_help_scientific", "unit", "character_count", "over_limit", "show_hint_n", "hide_hint_n",
+          "show_solution", "hide_solution", "show_rubric", "hide_rubric", "solution", "rubric",
+          "rubric_region", "region_code", "region_table", "rubric_criterion", "level_needs_work",
+          "level_meets_goal", "level_extends_goal", "correct_answer", "correct_answers", "expected_value",
+          "accepted_range", "check_answer", "retry", "answer_required", "result_correct", "result_incorrect",
+          "result_unanswered", "result_invalid", "result_not_graded", "attempt_n", "status_draft",
+          "status_finished", "status_answered", "support_used", "support_none", "support_hint_n",
+          "support_solution", "retry_not_independent", "open_answer_note", "teach_back_n", "module_exam",
+          "final_exam", "assessment_scope", "question_count", "default_duration", "duration_minutes",
+          "duration_invalid", "allowed_aids", "grading_approach", "grading_approach_text", "start_exam",
+          "start_practice", "submit", "abandon_attempt", "abandon_confirm", "confirm", "cancel",
+          "time_remaining", "timed_attempt", "practice_attempt", "status_in_progress", "status_submitted",
+          "status_expired", "status_abandoned", "answers_hidden_during_attempt",
+          "timed_attempt_active_elsewhere", "attempt_in_progress_continue", "announce_started",
+          "announce_started_one", "announce_minutes_left", "announce_one_minute", "announce_expired",
+          "results", "objective_subtotal", "unanswered_invalid_count", "open_answers_count",
+          "not_overall_grade", "no_answer_given", "attempt_history", "attempt_list", "view_results",
+          "hide_results", "view_answer", "hide_answer", "retake_timed", "retake_practice", "timing_unreliable",
+          "attempt_restored", "attempt_expired_while_closed", "attempt_not_recoverable", "attempt_limit",
+          "started_at", "finished_at", "question_navigation", "go_to_question", "submit_blocked_over_limit",
+          "overlimit_not_included", "exam_practice_note", "storage_status", "storage_saved",
+          "storage_saved_at", "storage_pending", "storage_unavailable", "storage_write_failed",
+          "storage_conflict", "storage_conflict_keep", "storage_conflict_load",
+          "storage_conflict_load_confirm", "storage_corrupt", "storage_corrupt_export",
+          "storage_corrupt_discard", "storage_corrupt_discard_confirm", "storage_not_saved_yet", "save_backup",
+          "import_backup", "backup_created", "backup_failed", "choose_backup_file", "import_summary",
+          "import_replace_warning", "replace_progress", "save_current_first", "import_done_saved",
+          "import_done_memory", "import_cancelled", "import_rejected", "import_reason_too_large",
+          "import_reason_not_json", "import_reason_wrong_course", "import_reason_unsupported_version",
+          "import_reason_invalid", "import_reason_read_failed", "report_heading", "report_items_legend",
+          "report_select_all", "report_create", "report_copy", "report_copied", "report_copy_manually",
+          "report_download", "report_text_label", "report_nothing_selected", "report_blocked_timed",
+          "report_excluded_timed", "report_no_work", "rpt_title", "rpt_reviewer_note", "rpt_course",
+          "rpt_course_id", "rpt_revision", "rpt_content_hash", "rpt_language", "rpt_created", "rpt_summary",
+          "rpt_item", "rpt_attempt_kind", "rpt_kind_untimed_task", "rpt_kind_timed", "rpt_kind_practice",
+          "rpt_partial", "rpt_status", "rpt_module", "rpt_objectives", "rpt_task", "rpt_response_instructions",
+          "rpt_learner_response", "rpt_untrusted", "rpt_execution_notes", "rpt_evidence_references",
+          "rpt_support", "rpt_expected", "rpt_result", "rpt_automatic_result", "rpt_manual_pending",
+          "rpt_theory", "rpt_source_status_provided", "rpt_missing", "rpt_missing_execution",
+          "rpt_missing_files", "rpt_missing_observations", "rpt_missing_none", "rpt_whole_course",
+          "rpt_attachment_hint", "print_heading", "print_include_solutions", "print_button",
+          "print_active_attempt_note", "print_solutions_omitted", "progress_heading", "progress_tasks",
+          "progress_review", "progress_not_mastery", "project_brief", "project_context", "project_options",
+          "project_choose", "project_yours", "project_milestones", "project_supplemental",
+          "project_submission", "project_plan", "project_title", "planning_notes", "coverage_checklist",
+          "coverage_intro", "coverage_objective", "coverage_none", "source_status_consulted",
+          "source_status_provided", "source_status_optional", "source_accessed", "source_version",
+          "source_published", "source_locator", "source_file", "online_resource", "no_sources", "sources_list",
+          "decimal_separator", "list_separator"
+        ]
+      },
+      "additionalProperties": { "$ref": "#/$defs/Label" }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "study-skill-tests",
+  "description": "Browser tests of the study skill. The skill itself needs nothing from npm.",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

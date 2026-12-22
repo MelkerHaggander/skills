@@ -1,0 +1,516 @@
+{
+  "schema_version": "1.0.0",
+  "course_id": "python-functions-example",
+  "course_revision": "1",
+  "metadata": {
+    "title": "Python functions: parameters and return values",
+    "subject": "Defining and calling Python functions, and returning results instead of only printing them.",
+    "language": "en",
+    "practice_mode": "exam",
+    "learner_level": "beginner",
+    "scope_md": "Define functions with `def`, call them with arguments, and use `return` so the caller can reuse the result. Each module ends with a short timed exam; a final exam covers both.",
+    "out_of_scope_md": "Default values, keyword arguments, `*args`, variable scope and recursion. Optional reading: [More on Defining Functions](#src_more_functions).",
+    "prerequisites_md": "You can run Python 3 code and use variables, arithmetic and `print()`. No experience with functions is assumed.",
+    "required_resources_md": "Python 3 on your own computer for the hands-on tasks.",
+    "estimated_minutes": {
+      "min": 35,
+      "max": 95
+    },
+    "how_to_study_md": "Take the two modules in order, each in one sitting, and explain each idea aloud before you open its checklist. Take each module exam timed when you are ready, or untimed as practice first, and the final exam after Module 2. The estimated time covers the modules and the final exam.",
+    "material_policy": "open_research",
+    "curriculum": null
+  },
+  "preferences_applied": {
+    "explanation_style": "stepwise",
+    "detail_level": "balanced",
+    "example_contexts": ["everyday numbers such as prices and temperatures"],
+    "visual_support": "when_helpful",
+    "education_context": null
+  },
+  "objectives": [
+    {
+      "id": "obj_define_call",
+      "title": "Define and call a function",
+      "observable_outcome": "Write a function with parameters, call it with matching arguments and name its parameters and arguments.",
+      "core": true,
+      "prerequisite_objective_ids": [],
+      "success_criteria": ["Uses def, a name, parameters in parentheses, a colon and an indented body.", "Passes one argument for each parameter.", "Names parameters and arguments correctly."]
+    },
+    {
+      "id": "obj_return",
+      "title": "Return a result to the caller",
+      "observable_outcome": "Write a function that returns a computed result, reuse that result in the calling code and explain why a function that only prints gives back None.",
+      "core": true,
+      "prerequisite_objective_ids": ["obj_define_call"],
+      "success_criteria": ["Hands the result back with return.", "The calling code stores or reuses the returned value.", "Explains print versus return, including where None comes from."]
+    }
+  ],
+  "sources": [
+    {
+      "id": "src_tutorial_functions",
+      "kind": "web",
+      "title": "The Python Tutorial, 4.8 Defining Functions",
+      "publisher_or_author": "Python Software Foundation",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+      "file_name": null,
+      "locator": "Section 4.8",
+      "published_or_updated": null,
+      "version": "Python 3.15.2 documentation",
+      "accessed_on": "2026-12-03",
+      "status": "consulted",
+      "use_note": "Basis for def, parameters, arguments, return and the None result."
+    },
+    {
+      "id": "src_learner_snippet",
+      "kind": "provided_text",
+      "title": "Your greet() function from the request",
+      "publisher_or_author": null,
+      "url": null,
+      "file_name": null,
+      "locator": null,
+      "published_or_updated": null,
+      "version": null,
+      "accessed_on": null,
+      "status": "provided",
+      "use_note": "Your pasted code, quoted in Return versus print."
+    },
+    {
+      "id": "src_more_functions",
+      "kind": "web",
+      "title": "The Python Tutorial, 4.9 More on Defining Functions",
+      "publisher_or_author": "Python Software Foundation",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions",
+      "file_name": null,
+      "locator": "Section 4.9",
+      "published_or_updated": null,
+      "version": null,
+      "accessed_on": null,
+      "status": "optional_unverified",
+      "use_note": "Optional further reading. Not reviewed for this guide and not used as evidence."
+    }
+  ],
+  "assets": [],
+  "modules": [
+    {
+      "id": "mod_define",
+      "title": "Defining and calling functions",
+      "summary_md": "Write functions with `def` and call them with arguments.",
+      "estimated_minutes": {
+        "min": 10,
+        "max": 25
+      },
+      "objective_ids": ["obj_define_call"],
+      "prerequisite_module_ids": [],
+      "recall_task_ids": [],
+      "theory_sections": [
+        {
+          "id": "th_define",
+          "title": "Defining and calling a function",
+          "objective_ids": ["obj_define_call"],
+          "body_md": "You already call functions such as `print()`. To write your own:\n\n1. Start with `def`, a name, parameters in parentheses and a colon: `def greet(name):`.\n2. Indent the body. It runs each time the function is called.\n3. Call the function with arguments in parentheses: `greet('Ada')`.\n\nA **parameter** is a name in the definition (`name`). An **argument** is the value passed in a call (`'Ada'`). During the call, each parameter refers to its argument, in order, because this guide writes arguments without names. A wrong number of arguments stops the program with a `TypeError`.",
+          "worked_examples_md": ["```python\ndef greet(name):\n    print('Hello,', name)\n\ngreet('Ada')\n```\n\n1. Reading the `def` block stores `greet`; nothing is displayed.\n2. The call makes `name` refer to `'Ada'` and runs the body.\n3. The output is `Hello, Ada`."],
+          "misconceptions_md": ["Writing a `def` block does not run it. `greet` alone only names the function; `greet('Ada')` calls it."],
+          "microcheck_task_ids": ["t_check_parameter"],
+          "asset_ids": [],
+          "source_ids": ["src_tutorial_functions"]
+        }
+      ],
+      "teach_back_items": [
+        {
+          "id": "tb_define",
+          "objective_ids": ["obj_define_call"],
+          "prompt_md": "Without looking back, explain aloud what happens when Python reads a `def` block and when the function is called. Invent a two-parameter function and name its parameters and the arguments of one call.",
+          "theory_section_ids": ["th_define"]
+        }
+      ],
+      "application_task_ids": ["t_run_greet", "t_exam1_calls"],
+      "assessment_ids": ["exam_define"]
+    },
+    {
+      "id": "mod_return",
+      "title": "Returning values",
+      "summary_md": "Use `return` to hand a result back, and tell returning apart from printing.",
+      "estimated_minutes": {
+        "min": 20,
+        "max": 50
+      },
+      "objective_ids": ["obj_return"],
+      "prerequisite_module_ids": ["mod_define"],
+      "recall_task_ids": ["t_recall_def"],
+      "theory_sections": [
+        {
+          "id": "th_return",
+          "title": "Return versus print",
+          "objective_ids": ["obj_return"],
+          "body_md": "`return` ends the function and hands a value back to the caller. The call then stands for that value, so the caller can store it or compute with it. A function without `return` gives back `None`, and computing with `None`, as in `None + 1`, stops the program with a `TypeError`.\n\nYour request included this function:\n\n```python\ndef greet(name):\n    print('Hello,', name)\n\nmessage = greet('Ada')   # displays: Hello, Ada\nprint(message)           # displays: None\n```\n\n`print()` shows a value to a person; `return` gives it to the program. With `return 'Hello, ' + name` instead of the `print` line, `message` would hold `'Hello, Ada'`.",
+          "worked_examples_md": ["```python\ndef to_fahrenheit(celsius):\n    return celsius * 9 / 5 + 32\n\nbody_temp = to_fahrenheit(37)\nprint(body_temp + 1)\n```\n\n1. `celsius` refers to 37, so the function returns `37 * 9 / 5 + 32`, which is 98.6.\n2. `body_temp` stores the returned 98.6.\n3. The caller reuses it: the last line displays `99.6`."],
+          "misconceptions_md": ["Seeing a value on the screen does not mean it was returned. `return print(x)` also gives back `None`, because `print()` itself returns `None`."],
+          "microcheck_task_ids": ["t_check_fahrenheit"],
+          "asset_ids": [],
+          "source_ids": ["src_tutorial_functions", "src_learner_snippet"]
+        }
+      ],
+      "teach_back_items": [
+        {
+          "id": "tb_return",
+          "objective_ids": ["obj_return"],
+          "prompt_md": "Explain from memory why `message = greet('Ada')` leaves `message` as `None` and which one-line change fixes it. Give an everyday case that needs a returned value.",
+          "theory_section_ids": ["th_return"]
+        }
+      ],
+      "application_task_ids": ["t_capstone", "t_exam2_code"],
+      "assessment_ids": ["exam_return"]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t_check_parameter",
+      "module_id": "mod_define",
+      "kind": "single_choice",
+      "role": "microcheck",
+      "objective_ids": ["obj_define_call"],
+      "prompt_md": "In `def tip(bill, percent):` with the call `tip(40, 15)`, what is `15`?",
+      "response_instructions_md": "Answer from memory, before you open the solution.",
+      "theory_section_ids": ["th_define"],
+      "source_ids": [],
+      "hints_md": ["Is `15` written in the definition or in the call?"],
+      "solution_md": "`15` is written in the call, so it is an argument: during the call, the parameter `percent` refers to it. A parameter is a name in the definition, such as `percent`, and a returned value is what the call hands back after the body runs.",
+      "answer_spec": {
+        "options": [
+          {
+            "id": "a",
+            "label_md": "A parameter"
+          },
+          {
+            "id": "b",
+            "label_md": "An argument"
+          },
+          {
+            "id": "c",
+            "label_md": "The returned value"
+          }
+        ]
+      },
+      "grading": {
+        "method": "automatic",
+        "max_points": 1,
+        "rule": {
+          "type": "single_choice",
+          "correct_option_id": "b"
+        }
+      }
+    },
+    {
+      "id": "t_run_greet",
+      "module_id": "mod_define",
+      "kind": "practical_evidence",
+      "role": "application",
+      "objective_ids": ["obj_define_call"],
+      "prompt_md": "In your own Python 3, run:\n\n```python\ndef greet(name):\n    print('Hello,', name)\n\ngreet('Ada')\ngreet()\n```",
+      "response_instructions_md": "Record what you actually saw. If you could not run Python, say so instead of guessing.",
+      "theory_section_ids": ["th_define"],
+      "source_ids": ["src_tutorial_functions"],
+      "hints_md": ["The last call passes no argument. Read the last line of the message."],
+      "solution_md": "Example record, not an observation (your version may differ):\n\n- Python version: 3.13\n- Output of greet('Ada'): `Hello, Ada`\n- Message for greet(): `TypeError: greet() missing 1 required positional argument: 'name'`\n\nPython stops at `greet()` because the function has one parameter and the call passes no argument. The wording can vary slightly between versions.",
+      "answer_spec": {
+        "max_characters": 2000,
+        "observation_fields": ["Python version", "Output of greet('Ada')", "Message for greet()"]
+      },
+      "grading": {
+        "method": "manual",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "crit_run_observed",
+              "description": "Records observed output, not guesses",
+              "needs_work": "A field is missing, or the output is guessed or copied without running the code.",
+              "meets_goal": "Records the greeting, the error and the Python version as shown.",
+              "extends_goal": "Also runs `greet('Ada', 'Bo')` and records that message too."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "t_exam1_calls",
+      "module_id": "mod_define",
+      "kind": "multiple_choice",
+      "role": "module_exam",
+      "objective_ids": ["obj_define_call"],
+      "prompt_md": "Given:\n\n```python\ndef show_area(width, height):\n    print(width * height)\n```\n\nWhich calls run without an error?",
+      "response_instructions_md": "Decide for each call on its own, without running the code.",
+      "theory_section_ids": ["th_define"],
+      "source_ids": [],
+      "hints_md": ["Count the parameters, then the arguments in each call."],
+      "solution_md": "`show_area(3, 4)` and `show_area(2 + 1, 4)` pass two arguments for two parameters (`2 + 1` is computed first). `show_area(3)` passes too few and `show_area(3, 4, 5)` too many; both raise a `TypeError`.",
+      "answer_spec": {
+        "options": [
+          {
+            "id": "a",
+            "label_md": "`show_area(3, 4)`"
+          },
+          {
+            "id": "b",
+            "label_md": "`show_area(3)`"
+          },
+          {
+            "id": "c",
+            "label_md": "`show_area(2 + 1, 4)`"
+          },
+          {
+            "id": "d",
+            "label_md": "`show_area(3, 4, 5)`"
+          }
+        ]
+      },
+      "grading": {
+        "method": "automatic",
+        "max_points": 1,
+        "rule": {
+          "type": "multiple_choice",
+          "correct_option_ids": ["a", "c"]
+        }
+      }
+    },
+    {
+      "id": "t_recall_def",
+      "module_id": "mod_define",
+      "kind": "single_choice",
+      "role": "review",
+      "objective_ids": ["obj_define_call"],
+      "prompt_md": "From Module 1: what happens when Python reads a `def` block?",
+      "response_instructions_md": "Answer from memory, without looking back.",
+      "theory_section_ids": ["th_define"],
+      "source_ids": [],
+      "hints_md": [],
+      "solution_md": "Reading `def` only stores the function: the body waits until a call runs it. So nothing runs right away, and nothing is displayed, not even the name.",
+      "answer_spec": {
+        "options": [
+          {
+            "id": "a",
+            "label_md": "It stores the function; the body runs only when called."
+          },
+          {
+            "id": "b",
+            "label_md": "It runs the body once right away."
+          },
+          {
+            "id": "c",
+            "label_md": "It displays the function's name."
+          }
+        ]
+      },
+      "grading": {
+        "method": "automatic",
+        "max_points": 1,
+        "rule": {
+          "type": "single_choice",
+          "correct_option_id": "a"
+        }
+      }
+    },
+    {
+      "id": "t_check_fahrenheit",
+      "module_id": "mod_return",
+      "kind": "numeric",
+      "role": "microcheck",
+      "objective_ids": ["obj_return"],
+      "prompt_md": "What does `to_fahrenheit(21)` return?\n\n```python\ndef to_fahrenheit(celsius):\n    return celsius * 9 / 5 + 32\n```",
+      "response_instructions_md": "Enter the number rounded to one decimal place.",
+      "theory_section_ids": ["th_return"],
+      "source_ids": [],
+      "hints_md": ["Compute `21 * 9`, divide by 5, then add 32."],
+      "solution_md": "`21 * 9` is 189, 189 / 5 is 37.8, and 37.8 + 32 is 69.8.",
+      "answer_spec": {
+        "unit_label": "°F",
+        "allow_scientific_notation": false
+      },
+      "grading": {
+        "method": "automatic",
+        "max_points": 1,
+        "rule": {
+          "type": "numeric",
+          "expected": 69.8,
+          "absolute_tolerance": 0.05,
+          "relative_tolerance": 0
+        }
+      }
+    },
+    {
+      "id": "t_capstone",
+      "module_id": "mod_return",
+      "kind": "code_submission",
+      "role": "application",
+      "objective_ids": ["obj_return", "obj_define_call"],
+      "prompt_md": "Receipt helper: write `line_total(price, quantity)` that returns the cost of one receipt line. Call it for 4.5 times 2 and for 1.25 times 4, add the two results and print the total once.",
+      "response_instructions_md": "Paste your code and mark the line that returns a value and the line that displays one with a `#` comment. Run it and note the output you saw, or say that you could not run it. Then explain in one sentence what the calls would give back, and what the addition would do, if `line_total` printed instead of returning.",
+      "theory_section_ids": ["th_return"],
+      "source_ids": [],
+      "hints_md": ["Store each returned value in a variable, then add the variables."],
+      "solution_md": "One possible answer:\n\n```python\ndef line_total(price, quantity):\n    return price * quantity   # returns a value\n\nfirst = line_total(4.5, 2)\nsecond = line_total(1.25, 4)\nprint(first + second)   # displays 14.0\n```\n\n- Output: `14.0`\n- If `line_total` printed instead of returning, both calls would give back `None`, so the addition would stop with a `TypeError`.\n\nOther names are fine if the function returns the product and the total is printed once.",
+      "answer_spec": {
+        "language": "python",
+        "max_characters": 5000,
+        "execution_environment_md": "Your own Python 3. The guide stores your code and notes as text and does not run them."
+      },
+      "grading": {
+        "method": "manual",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "crit_receipt",
+              "description": "Returns, reuses and shows real output",
+              "needs_work": "`line_total` prints instead of returning, the two results are not added and printed once, or no observed output is given.",
+              "meets_goal": "`line_total` returns the line cost computed from both parameters, the program adds the two returned results and prints the total once, and the observed output is given.",
+              "extends_goal": "Also adds a third receipt line with its own call and states the new total."
+            },
+            {
+              "id": "crit_receipt_marks",
+              "description": "Tells returning from displaying",
+              "needs_work": "A `#` mark is missing or on the wrong line, or the sentence leaves out or misstates what the calls would give back or what the addition would do.",
+              "meets_goal": "One `#` comment marks the line with `return`, another the line with `print()`, and the sentence states correctly what the calls would give back and what the addition would do.",
+              "extends_goal": "Also names a case where printing inside a function is the right choice."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "t_exam2_code",
+      "module_id": "mod_return",
+      "kind": "code_submission",
+      "role": "module_exam",
+      "objective_ids": ["obj_return", "obj_define_call"],
+      "prompt_md": "Write `total_price(price, quantity)` that returns the total cost, and one line that stores the result of `total_price(2.5, 4)` in a variable.",
+      "response_instructions_md": "Write your code. If you run it, note what you tried and saw.",
+      "theory_section_ids": ["th_return"],
+      "source_ids": [],
+      "hints_md": ["The body needs one line: `return` and an expression that uses both parameters."],
+      "solution_md": "One possible answer:\n\n```python\ndef total_price(price, quantity):\n    return price * quantity\n\ncost = total_price(2.5, 4)   # 10.0\n```\n\nOther names are fine if the behavior is the same. A version that only prints leaves `cost` as `None`.",
+      "answer_spec": {
+        "language": "python",
+        "max_characters": 4000,
+        "execution_environment_md": "Use your own Python 3 if you have it. The guide stores your code as text and does not run it."
+      },
+      "grading": {
+        "method": "manual",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "crit_price_params",
+              "description": "Uses both inputs",
+              "needs_work": "A parameter is missing, unused or replaced by a fixed number.",
+              "meets_goal": "Both parameters are used in the result.",
+              "extends_goal": "Also tests a second call and states its result."
+            },
+            {
+              "id": "crit_price_return",
+              "description": "Returns the total for reuse",
+              "needs_work": "Only prints, returns something other than the total cost, or the caller does not store the returned value.",
+              "meets_goal": "Returns the total cost computed from both parameters, and the caller stores the returned value.",
+              "extends_goal": "Also shows what the variable holds afterwards."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "t_final_trace",
+      "module_id": "mod_return",
+      "kind": "numeric",
+      "role": "final_exam",
+      "objective_ids": ["obj_return", "obj_define_call"],
+      "prompt_md": "What does this program display?\n\n```python\ndef double(n):\n    return n * 2\n\nx = double(3)\nprint(x + 1)\n```",
+      "response_instructions_md": "Enter the number only.",
+      "theory_section_ids": ["th_return"],
+      "source_ids": [],
+      "hints_md": ["First find what `double(3)` returns."],
+      "solution_md": "`double(3)` returns 6, so `x` is 6 and the program displays 7.",
+      "answer_spec": {
+        "unit_label": null,
+        "allow_scientific_notation": false
+      },
+      "grading": {
+        "method": "automatic",
+        "max_points": 1,
+        "rule": {
+          "type": "numeric",
+          "expected": 7,
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0
+        }
+      }
+    },
+    {
+      "id": "t_final_explain",
+      "module_id": "mod_return",
+      "kind": "open_response",
+      "role": "final_exam",
+      "objective_ids": ["obj_return", "obj_define_call"],
+      "prompt_md": "Write a function of your own with two parameters that returns a result, and a line that stores the result of one call. Then explain its parameters, the arguments of that call, the returned value, and what the variable would hold if the function printed instead of returning.",
+      "response_instructions_md": "Two to four lines of code, then three to five sentences.",
+      "theory_section_ids": ["th_define", "th_return"],
+      "source_ids": [],
+      "hints_md": ["Pick an everyday calculation, such as a discount."],
+      "solution_md": "Many answers are correct, for example:\n\n```python\ndef discounted(price, percent):\n    return price * (100 - percent) / 100\n\nsale = discounted(80, 25)   # 60.0\n```\n\n`price` and `percent` are the parameters. In the call `discounted(80, 25)`, 80 and 25 are the arguments, so `price` refers to 80 and `percent` to 25. The function returns 60.0, the price after the discount, and the caller stores it in `sale`. If the function printed the price instead of returning it, the call would give back `None`, so `sale` would hold `None`.",
+      "answer_spec": {
+        "max_characters": 3000
+      },
+      "grading": {
+        "method": "manual",
+        "rubric": {
+          "criteria": [
+            {
+              "id": "crit_final_code",
+              "description": "Returning function and stored result",
+              "needs_work": "Only prints, would not run, does not have and use two parameters, or does not store the result.",
+              "meets_goal": "The function has two parameters, uses both and returns the result, and one line stores the result of a call.",
+              "extends_goal": "Also gives a second call with other arguments and states what it returns."
+            },
+            {
+              "id": "crit_final_terms",
+              "description": "Correct terms and the printing case",
+              "needs_work": "Mixes up parameters and arguments, leaves out or misstates the returned value, or misstates what the variable would hold if the function printed.",
+              "meets_goal": "Names the parameters, the arguments of the call and the returned value correctly, and states correctly what the variable would hold if the function printed instead of returning.",
+              "extends_goal": "Also explains what the call would return with its two arguments swapped."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "id": "exam_define",
+      "title": "Defining and calling functions",
+      "kind": "module_exam",
+      "module_ids": ["mod_define"],
+      "task_ids": ["t_exam1_calls"],
+      "default_duration_minutes": 5,
+      "allowed_aids_md": "No notes and no Python.",
+      "instructions_md": "Checked automatically when you submit."
+    },
+    {
+      "id": "exam_return",
+      "title": "Returning values",
+      "kind": "module_exam",
+      "module_ids": ["mod_return"],
+      "task_ids": ["t_exam2_code"],
+      "default_duration_minutes": 15,
+      "allowed_aids_md": "You may test your code in your own Python. No notes or solutions.",
+      "instructions_md": "Not checked automatically: compare your answer with the solution and the rubric after the attempt."
+    },
+    {
+      "id": "exam_final",
+      "title": "Functions, parameters and return values",
+      "kind": "final_exam",
+      "module_ids": ["mod_define", "mod_return"],
+      "task_ids": ["t_final_trace", "t_final_explain"],
+      "default_duration_minutes": 15,
+      "allowed_aids_md": "No notes and no Python.",
+      "instructions_md": "The first question is checked automatically when you submit. Compare your answer to the second with the solution and the rubric after the attempt. There is no overall grade."
+    }
+  ],
+  "project_brief": null,
+  "limitations": ["The guide does not run Python. Code answers are stored as text and are not checked by the guide.", "Simplification: arguments are written without names and matched by position; keyword arguments and default values, which change this, are not covered."]
+}

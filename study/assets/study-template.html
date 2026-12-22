@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="{{study:lang}}" dir="{{study:dir}}">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{study:csp}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="generator" content="study-skill template {{study:template_version}}">
+<title>{{study:title}}</title>
+<style>{{study:styles}}</style>
+</head>
+<body>
+<a class="skip-link" href="#_s.main">{{study:label:skip_to_content}}</a>
+<div id="_s.nojs" class="nojs-banner" role="note">{{study:label:noscript_message}}</div>
+<div id="_s.apperror" class="app-error" role="alert" hidden></div>
+<div id="_s.statusbar" class="statusbar">
+<div id="_s.status" class="status-text" role="status" aria-live="polite"></div>
+<div id="_s.timerbar" class="timerbar" hidden></div>
+</div>
+<header id="_s.top" class="site-header">
+{{study:header}}
+</header>
+<div class="layout">
+<nav id="_s.toc" class="toc" aria-labelledby="_s.toc.h">
+{{study:toc}}
+</nav>
+<main id="_s.main" tabindex="-1">
+{{study:content}}
+</main>
+</div>
+<div id="_s.announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+<div id="_s.alert" class="visually-hidden" role="alert" aria-atomic="true"></div>
+<script type="application/json" id="_s.manifest">{{study:manifest_json}}</script>
+<script type="application/json" id="_s.course">{{study:course_json}}</script>
+<script>{{study:app}}</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# For the tests in tests/python. The skill itself needs nothing installed.
+jsonschema==4.26.0
+pytest==9.1.1
+pytest-xdist==3.9.0
