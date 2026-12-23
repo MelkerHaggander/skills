@@ -1,7 +1,7 @@
 """Every key of the label registry is shown by the guide.
 
 A course must translate every registry key, so a key that nothing uses is dead weight for every
-generated language. A key counts as used when app.js, the template or the renderer names it as a
+generated language. A key counts as used when the page template with its program or the renderer names it as a
 quoted literal (or a template token), or when the code builds it from a prefix and a value of the
 content or state schema (mode_, level_, policy_, status_).
 """
@@ -16,8 +16,7 @@ SKILL = REPO / "study"
 REGISTRY = json.loads((SKILL / "assets" / "ui-labels.json").read_text(encoding="utf-8"))
 CONTENT = json.loads((SKILL / "assets" / "content-schema.json").read_text(encoding="utf-8"))
 STATE = json.loads((REPO / "docs" / "state-schema.json").read_text(encoding="utf-8"))
-SOURCES = [SKILL / "assets" / "app.js", SKILL / "assets" / "study-template.html",
-           *sorted((SKILL / "scripts" / "studykit").glob("*.py"))]
+SOURCES = [SKILL / "assets" / "study-template.html", *sorted((SKILL / "scripts" / "studykit").glob("*.py"))]
 TEXT = "\n".join(p.read_text(encoding="utf-8") for p in SOURCES)
 
 META = CONTENT["$defs"]["Metadata"]["properties"]

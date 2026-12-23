@@ -18,7 +18,7 @@ from .issues import env_error
 from .markdown import esc
 
 TOKENS = ("lang", "dir", "csp", "title", "template_version", "styles", "header", "toc", "content", "manifest_json",
-          "course_json", "app")
+          "course_json")
 TOKEN_RE = re.compile(r"\{\{study:([^{}]*)\}\}")
 RTL_LANGUAGES = frozenset({"ar", "he", "fa", "ur", "yi", "dv", "ps", "ckb", "sd", "ug"})
 
@@ -36,9 +36,9 @@ def csp_hash(text: str) -> str:
     return "sha256-" + base64.b64encode(hashlib.sha256(text.encode("utf-8")).digest()).decode("ascii")
 
 
-def csp(app: str, styles: str) -> str:
+def csp(program: str, styles: str) -> str:
     return ("default-src 'none'; "
-            f"script-src '{csp_hash(app)}'; "
+            f"script-src '{csp_hash(program)}'; "
             f"style-src '{csp_hash(styles)}'; "
             "img-src data:; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; "
             "frame-src 'none'; worker-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'")

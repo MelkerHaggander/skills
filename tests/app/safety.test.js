@@ -5,17 +5,16 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { app, registry } = require('./helpers');
+const { APP, app, registry } = require('./helpers');
 
 const ROOT = path.join(__dirname, '..', '..');
-const APP = fs.readFileSync(path.join(ROOT, 'study', 'assets', 'app.js'), 'utf8');
 const CSS = fs.readFileSync(path.join(ROOT, 'study', 'assets', 'styles.css'), 'utf8');
 
 // The raw source is scanned, comments and strings included, which is stricter than scanning code only.
 const CODE = APP;
 const DASHES = new RegExp('[' + String.fromCharCode(0x2013) + String.fromCharCode(0x2014) + ']');
 
-test('app.js uses no HTML string sinks or dynamic code', () => {
+test('the program uses no HTML string sinks or dynamic code', () => {
   const forbidden = [/\binnerHTML\b/, /\bouterHTML\b/, /\binsertAdjacentHTML\b/, /\bdocument\s*\.\s*write(ln)?\b/, /\beval\s*\(/,
     /\bnew\s+Function\b/, /\bFunction\s*\(/, /\bsrcdoc\b/, /\bcreateContextualFragment\b/, /\bDOMParser\b/];
   for (const re of forbidden) {
@@ -34,14 +33,14 @@ test('timers are only called with functions', () => {
   }
 });
 
-test('app.js creates no script or style elements and sets no inline styles or handlers', () => {
+test('the program creates no script or style elements and sets no inline styles or handlers', () => {
   assert.equal(/createElement\s*\(\s*['"](script|style|iframe|link|object|embed)['"]/i.test(APP), false);
   assert.equal(/setAttribute\s*\(\s*['"](style|on[a-z]+|srcdoc|href)['"]/i.test(APP), false);
   assert.equal(/\.style\s*\.\s*cssText|\.setAttribute\(\s*'style'/.test(APP), false);
   assert.equal(/\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts|\bimport\s*\(\s*[A-Za-z_$'"`]/.test(CODE), false);
 });
 
-test('app.js and styles.css can be inlined safely', () => {
+test('the program and styles.css can be inlined safely', () => {
   assert.equal(/<\/script/i.test(APP), false);
   assert.equal(/<script/i.test(APP), false);
   assert.equal(APP.includes('<!--'), false);
@@ -52,7 +51,7 @@ test('app.js and styles.css can be inlined safely', () => {
 });
 
 test('no en dash or em dash in the shipped assets and tests', () => {
-  const files = [path.join(ROOT, 'study', 'assets', 'app.js'), path.join(ROOT, 'study', 'assets', 'styles.css')];
+  const files = [path.join(ROOT, 'study', 'assets', 'study-template.html'), path.join(ROOT, 'study', 'assets', 'styles.css')];
   for (const f of fs.readdirSync(__dirname)) files.push(path.join(__dirname, f));
   for (const f of files) {
     const text = fs.readFileSync(f, 'utf8');
@@ -82,7 +81,7 @@ test('the exported API has the documented modules', () => {
   assert.equal(typeof app.ids.newRecordId, 'function');
 });
 
-test('every label key used by app.js exists in the registry', () => {
+test('every label key used by the program exists in the registry', () => {
   const keys = new Set(Object.keys(registry.keys));
   const used = new Set();
   for (const m of APP.matchAll(/\bL\(\s*'([a-z0-9_]+)'(?!\s*\+)/g)) used.add(m[1]);

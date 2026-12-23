@@ -233,8 +233,9 @@ class Renderer:
     # ------------------------------------------------------------------- toc
     def toc(self) -> str:
         """Contents without numbers: the main parts at the top level (larger, in the accent colour), a module's
-        stages and theory sections and the final review's parts in nested lists below them. app.js folds each
-        nested list away behind a button and marks the part on screen; without JavaScript every list shows."""
+        stages and theory sections and the final review's parts in nested lists below them. The guide's
+        program folds each nested list away behind a button and marks the part on screen; without JavaScript every
+        list shows."""
         def li(href: str, text: str, sub: list[str] | None = None) -> str:
             nested = f'<ul class="toc-sub">{"".join(sub)}</ul>' if sub else ""
             return f'<li><a href="#{esc(href)}">{text}</a>{nested}</li>'
@@ -705,7 +706,7 @@ class Renderer:
                 items.append(f'<li class="source" id="{e}" data-source-id="{e}" data-source-status="{esc(s["status"])}">\n'
                              f'<p class="source-title">{title}</p>\n<ul class="source-facts">{"".join(facts)}</ul>\n'
                              f'<p class="source-note">{esc(s["use_note"])}</p>\n</li>')
-            # The list starts closed; app.js opens it for a link to a source and for printing.
+            # The list starts closed; the program opens it for a link to a source and for printing.
             out.append(f'<details class="sources-details" data-js="sources-details">\n'
                        f'<summary>{self.t("sources_list", n=len(items))}</summary>\n'
                        '<ol class="source-list">\n' + "\n".join(items) + "\n</ol>\n</details>")

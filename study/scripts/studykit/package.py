@@ -1,4 +1,4 @@
-"""Loading of the skill's own package files (schemas, label registry, template, app, styles).
+"""Loading of the skill's own package files (schemas, label registry, template with its program, styles).
 
 Problems with these files are environment errors (exit 3): the course author
 cannot repair them, the skill package must be restored.
@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import functools
 import json
+import re
 from pathlib import Path
 
 from . import TEMPLATE_VERSION, paths
@@ -97,22 +98,22 @@ def baseline_labels(language: str) -> dict:
     return dict(base[language])
 
 
-def template_text() -> str:
-    return _read_text(paths.TEMPLATE)
-
-
 def _normalize_text(text: str) -> str:
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
-def app_text() -> str:
-    """app.js as embedded: BOM removed, line endings normalized; must not be able to end its element."""
-    text = _normalize_text(_read_text(paths.APP_JS))
-    low = text.lower()
-    if "</script" in low or "<!--" in text:
+def template_text() -> str:
+    return _normalize_text(_read_text(paths.TEMPLATE))
+
+
+def program_text(template: str) -> str:
+    """The guide's program: the last script element of the template. It must not be able to end its element."""
+    m = re.search(r"\n<script>(.*)</script>\n</body>\n</html>\n\Z", template, re.S)
+    if m is None or "</script" in m[1].lower() or "<!--" in m[1]:
         raise env_error("env.package_file_invalid",
-                        f"{paths.display(paths.APP_JS)} contains '</script' or '<!--', which would break the inline script element.")
-    return text
+                        f"{paths.display(paths.TEMPLATE)} must end with one script element, and the program in it must not "
+                        "contain '</script' or '<!--'.")
+    return m[1]
 
 
 def styles_text() -> str:

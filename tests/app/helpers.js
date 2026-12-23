@@ -1,11 +1,19 @@
 'use strict';
-// Shared builders for the app.js unit tests. Courses are built inline (no fixtures).
+// Loads the guide's program, the last script in the page template, for the unit tests. Also shared builders:
+// courses are built inline (no fixtures).
 
+const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
-const APP_PATH = path.join(__dirname, '..', '..', 'study', 'assets', 'app.js');
-const app = require(APP_PATH);
-const registry = require(path.join(__dirname, '..', '..', 'study', 'assets', 'ui-labels.json'));
+const ASSETS = path.join(__dirname, '..', '..', 'study', 'assets');
+const TEMPLATE = path.join(ASSETS, 'study-template.html');
+const [before, APP] = fs.readFileSync(TEMPLATE, 'utf8').split(/\n<script>|<\/script>\n<\/body>/);
+const loaded = { exports: {} };
+// The line offset makes error messages show the line in the template.
+vm.compileFunction(APP, ['module'], { filename: TEMPLATE, lineOffset: before.split('\n').length })(loaded);
+const app = loaded.exports;
+const registry = require(path.join(ASSETS, 'ui-labels.json'));
 
 const HASH = 'ab12cd34'.repeat(8);
 const T0 = Date.UTC(2026, 0, 15, 9, 0, 0);
@@ -252,4 +260,4 @@ function clone(v) {
   return JSON.parse(JSON.stringify(v));
 }
 
-module.exports = { app, registry, HASH, T0, makeCourse, makeManifest, makeContext, idGen, labels, fakeBackend, clone };
+module.exports = { APP, app, registry, HASH, T0, makeCourse, makeManifest, makeContext, idGen, labels, fakeBackend, clone };

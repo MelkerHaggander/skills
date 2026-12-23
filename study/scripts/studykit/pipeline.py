@@ -110,7 +110,7 @@ def build(input_path: str, output_path: str, assets_dir: str | None) -> Result:
     result = Result(output=output_path)
     # package files first: a broken skill package is an environment error (exit 3) whatever the course
     template = package.template_text()
-    app = package.app_text()
+    program = package.program_text(template)
     styles = package.styles_text()
     registry = package.label_registry()
     assemble.check_template(template, registry)
@@ -135,7 +135,7 @@ def build(input_path: str, output_path: str, assets_dir: str | None) -> Result:
     values = {
         "lang": assemble.esc(language),
         "dir": assemble.text_direction(language),
-        "csp": assemble.esc(assemble.csp(app, styles)),
+        "csp": assemble.esc(assemble.csp(program, styles)),
         "title": assemble.esc(course["metadata"]["title"]),
         "template_version": identity.TEMPLATE_VERSION,
         "styles": styles,
@@ -144,7 +144,6 @@ def build(input_path: str, output_path: str, assets_dir: str | None) -> Result:
         "content": parts["content"],
         "manifest_json": assemble.safe_json(manifest),
         "course_json": assemble.safe_json(payload),
-        "app": app,
     }
     html_text = assemble.fill(template, values, course["ui_labels"], registry)
     check_issues, _ = check_html_text(html_text, content_validator=package.content_validator(waive_asset_path=True),

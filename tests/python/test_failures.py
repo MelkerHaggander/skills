@@ -230,8 +230,13 @@ def _unsupported_schema_keyword(skill):
 
 
 def _script_end_in_app(skill):
-    app = skill / "assets" / "app.js"
-    app.write_text(app.read_text(encoding="utf-8") + "\n// </script>\n", encoding="utf-8")
+    t = skill / "assets" / "study-template.html"
+    t.write_text(t.read_text(encoding="utf-8").replace("'use strict';", "'use strict'; // </script>", 1), encoding="utf-8")
+
+
+def _second_script_after_app(skill):
+    t = skill / "assets" / "study-template.html"
+    t.write_text(t.read_text(encoding="utf-8").replace("</body>", "<script>void 0;</script>\n</body>", 1), encoding="utf-8")
 
 
 def _label_registry_version(skill):
@@ -247,6 +252,7 @@ def _label_registry_version(skill):
     (_corrupt_schema, "env.package_file_invalid"),
     (_unsupported_schema_keyword, "env.package_file_invalid"),
     (_script_end_in_app, "env.package_file_invalid"),
+    (_second_script_after_app, "env.package_file_invalid"),
     (_label_registry_version, "env.package_file_invalid"),
 ], ids=lambda v: v.__name__.lstrip("_") if callable(v) else v)
 def test_broken_package_files_exit_3_and_keep_the_output(damage, code, tmp_path):

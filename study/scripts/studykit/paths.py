@@ -9,7 +9,6 @@ VENDOR_DIR = SCRIPTS_DIR / "_vendor"
 ASSETS_DIR = SKILL_DIR / "assets"
 
 TEMPLATE = ASSETS_DIR / "study-template.html"
-APP_JS = ASSETS_DIR / "app.js"
 STYLES_CSS = ASSETS_DIR / "styles.css"
 CONTENT_SCHEMA = ASSETS_DIR / "content-schema.json"
 UI_LABELS = ASSETS_DIR / "ui-labels.json"
