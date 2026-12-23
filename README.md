@@ -12,11 +12,15 @@ and gives you one HTML file. Open it in your browser and study without internet.
 [three steps to install it](#install). Do you use Claude Code? [Paste one prompt](#claude-code) instead.
 
 <p>
+<a href="https://melkerhaggander.github.io/study/examples/python-functions.html">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/guide-dark.png">
   <img src="docs/images/guide-light.png" alt="A guide on Python functions. The contents are on the left. The section on return has a table, a diagram and a worked example." width="100%">
 </picture>
+</a>
 </p>
+
+This is a finished guide. [Open it in your browser](https://melkerhaggander.github.io/study/examples/python-functions.html).
 
 ## What you get
 
@@ -112,10 +116,10 @@ Ask in your own words and in your own language:
 
 | Guide | About |
 | --- | --- |
-| [Python functions: from def to return](examples/python-functions.html) | In English, for beginners. Code tasks and a timed exam. |
-| [Upplysning, revolutioner och Napoleon](examples/historia-revolutioner.html) | In Swedish, for upper secondary school. One hour of history before a test. |
+| [Python functions: from def to return](https://melkerhaggander.github.io/study/examples/python-functions.html) | In English, for beginners. Code tasks and a timed exam. |
+| [Upplysning, revolutioner och Napoleon](https://melkerhaggander.github.io/study/examples/historia-revolutioner.html) | In Swedish, for upper secondary school. One hour of history before a test. |
 
-GitHub shows the code of an HTML file, not the page. Use the download button there and open the file in your browser.
+The links open the guides in your browser. The files are in the [examples](examples) folder.
 
 ## In this repository
 

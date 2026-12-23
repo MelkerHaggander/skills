@@ -48,3 +48,6 @@ python3 tools/check.py
   Defender when people downloaded the ZIP file.
 - `docs/state-schema.json` describes saved progress and backups. If you change the format, raise `STATE_SCHEMA_VERSION`
   in `study-template.html`: a guide rejects backups of another version instead of misreading them.
+- GitHub Pages publishes `main` as [the project's website](https://melkerhaggander.github.io/study/). `index.html` is
+  its front page. The empty file `.nojekyll` makes GitHub publish the files as they are. Keep the names of the example
+  guides, or update the links to them.
