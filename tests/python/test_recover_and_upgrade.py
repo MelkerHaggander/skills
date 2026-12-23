@@ -1,8 +1,10 @@
 """scripts/recover_course.py gets the course back from a built guide, scripts/upgrade_course.py updates an old one."""
 from __future__ import annotations
 
+import base64
 import copy
 import json
+import re
 
 import pytest
 
@@ -49,6 +51,50 @@ def test_recovering_from_something_else_is_refused(tmp_path):
     proc = run_cli("recover_course.py", str(page), str(tmp_path / "work"))
     assert proc.returncode == 2 and "no embedded course" in proc.stderr
     assert run_cli("recover_course.py", str(tmp_path / "missing.html"), str(tmp_path / "work")).returncode == 4
+
+
+def files_under(folder) -> set[str]:
+    return {str(p.relative_to(folder)) for p in folder.rglob("*") if p.is_file()}
+
+
+BAD_IDS = ["../../outside", "/{tmp}/outside", "..\\..\\outside", "C:\\outside", "C:outside", "sub/folder", "..", "Outside"]
+
+
+@pytest.mark.parametrize("bad", BAD_IDS)
+@pytest.mark.parametrize("where", ["image", "image and course"])
+def test_a_changed_guide_cannot_write_outside_the_work_folder(tmp_path, bad, where):
+    guide = tmp_path / "guide.html"
+    build(FIXTURES / "exam-en.json", guide, ASSETS)
+    aid = load_fixture("exam-en")["assets"][0]["id"]
+    bad = bad.replace("/{tmp}", str(tmp_path))
+    html = guide.read_text(encoding="utf-8")
+    changed = html.replace(f'data-asset-id="{aid}"', f'data-asset-id="{bad}"')
+    if where == "image and course":
+        changed = changed.replace(f'"id":"{aid}"', f'"id":{json.dumps(bad)}')
+    assert changed != html
+    guide.write_text(changed, encoding="utf-8")
+    work = tmp_path / "a" / "b" / "work"
+    before = files_under(tmp_path)
+    proc = run_cli("recover_course.py", str(guide), str(work))
+    written = files_under(tmp_path) - before
+    if where == "image":  # an image that the course does not list is ignored; the other one is written as usual
+        assert proc.returncode == 0
+        assert written == {"a/b/work/course.json", "a/b/work/figures/asset-bands-png.png"}
+    else:
+        assert proc.returncode == 2 and "invalid ID" in proc.stderr and not written
+
+
+@pytest.mark.parametrize("data", [b"<svg xmlns='http://www.w3.org/2000/svg'><script/></svg>", b"not an image"])
+def test_an_image_that_the_build_would_refuse_is_not_written(tmp_path, data):
+    guide = tmp_path / "guide.html"
+    build(FIXTURES / "exam-en.json", guide, ASSETS)
+    before = files_under(tmp_path)
+    html = guide.read_text(encoding="utf-8")
+    changed = re.sub(r"(data:image/[a-z+]+;base64,)[A-Za-z0-9+/=]+", lambda m: m[1] + base64.b64encode(data).decode(), html)
+    assert changed != html
+    guide.write_text(changed, encoding="utf-8")
+    proc = run_cli("recover_course.py", str(guide), str(tmp_path / "work"))
+    assert proc.returncode == 2 and "not allowed" in proc.stderr and files_under(tmp_path) == before
 
 
 def old_course() -> dict:
