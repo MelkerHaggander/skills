@@ -1,0 +1,14 @@
+{
+  "name": "study",
+  "displayName": "Study",
+  "version": "1.0.0",
+  "description": "Say what you want to learn and get a complete study guide as one offline HTML file: theory, teach-back and exercises, a timed exam or a project.",
+  "author": {
+    "name": "Melker Häggander",
+    "url": "https://github.com/MelkerHaggander"
+  },
+  "homepage": "https://melkerhaggander.github.io/study/",
+  "repository": "https://github.com/MelkerHaggander/study",
+  "license": "MIT",
+  "keywords": ["study guide", "learning", "exam", "exercises", "offline"]
+}

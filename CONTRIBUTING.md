@@ -38,6 +38,18 @@ python3 tools/check.py
 
 `--no-browser` skips the browser tests. Commit the updated ZIP file and examples together with your change.
 
+## The plugin
+
+`study/` is also a Claude plugin. `study/.claude-plugin/plugin.json` describes it, and `study/README.md` is its page in
+Claude's plugin directory. These files are not in the ZIP file. Check the plugin with Claude Code:
+
+```bash
+claude plugin validate --profile directory ./study
+```
+
+For a new version, raise `version` in `plugin.json` and `STUDYKIT_VERSION` in `study/scripts/studykit/__init__.py`. A test
+checks that they match.
+
 ## Rules
 
 - Write short sentences and plain words, in English. Do not use long dashes. A test checks this.

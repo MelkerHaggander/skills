@@ -10,6 +10,7 @@ import zipfile
 import pytest
 
 from conftest import REPO
+from studykit import STUDYKIT_VERSION
 
 
 def run(repo, tool, *args):
@@ -56,6 +57,15 @@ def test_the_zip_holds_the_skill_folder_without_caches(copy):
     (copy / "dist" / "study-skill.zip").unlink()
     run(copy, "package_skill.py")
     assert (copy / "dist" / "study-skill.zip").read_bytes() == first, "the same files give the same ZIP"
+
+
+def test_the_plugin_describes_the_same_skill():
+    plugin = json.loads((REPO / "study" / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    assert f"name: {plugin['name']}\n" in (REPO / "study" / "SKILL.md").read_text(encoding="utf-8")
+    assert plugin["version"] == STUDYKIT_VERSION
+    with zipfile.ZipFile(REPO / "dist" / "study-skill.zip") as archive:
+        names = archive.namelist()
+    assert not [n for n in names if ".claude-plugin" in n or n == "study/README.md"], "the ZIP holds only the skill"
 
 
 @pytest.mark.parametrize("old, new, fault", [

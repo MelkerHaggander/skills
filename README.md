@@ -125,7 +125,7 @@ The links open the guides in your browser. The files are in the [examples](examp
 
 | Folder | Contents |
 | --- | --- |
-| [study](study) | The skill: instructions, reference files, page template and scripts. |
+| [study](study) | The skill: instructions, reference files, page template and scripts. The folder is also a Claude plugin. |
 | [dist](dist) | `study-skill.zip`: the same files, ready to upload. |
 | [examples](examples) | Two finished guides, and the course scripts they were built from. |
 | [docs](docs) | Images, and the format of saved progress. |

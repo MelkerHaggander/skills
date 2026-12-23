@@ -18,15 +18,17 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "study"
 ZIP = ROOT / "dist" / "study-skill.zip"
 DATE = (1980, 1, 1, 0, 0, 0)  # a fixed date: the same files always give the same ZIP
+LISTING = "study/README.md"  # the plugin's page in Claude's directory, which the skill itself does not need
 FILE_NAME = re.compile(r"(?<![\w./-])(?:references|assets|scripts)/[\w./-]*\w")
 
 
 def skill_files() -> dict[str, bytes]:
-    """Every file of the skill by its path in the ZIP, without caches and hidden files."""
+    """Every file of the skill by its path in the ZIP, without caches, hidden files and the plugin's own files."""
     files = {}
     for path in sorted(SKILL.rglob("*")):
         name = path.relative_to(ROOT)
-        if path.is_file() and not any(p.startswith(".") or p == "__pycache__" for p in name.parts):
+        hidden = any(p.startswith(".") or p == "__pycache__" for p in name.parts)
+        if path.is_file() and not hidden and name.as_posix() != LISTING:
             files[name.as_posix()] = path.read_bytes()
     return files
 
