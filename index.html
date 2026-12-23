@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- The front page of the project's website on GitHub Pages. It leads to the example guides. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study: study guides that work offline</title>
+<meta name="description" content="Study is a skill for Claude. You say what you want to learn and get a complete study guide as one HTML file. Open two finished guides here.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='5' fill='%23e9e5dd' stroke='%23295a89' stroke-width='3'/%3E%3Cpath d='M10.5 9v7.5a5.5 5.5 0 0 0 11 0V9' fill='none' stroke='%23295a89' stroke-width='4.5'/%3E%3C/svg%3E">
+<style>
+/* The background is the same as in the banner, so that the two become one surface. */
+:root { --bg: #d6d2c9; --fg: #1d2126; --muted: #4b525c; --accent: #295a89; --accent-fg: #fff; --focus: #b4530a }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1d2025; --fg: #e4e6ea; --muted: #a7afba; --accent: #7fb0f0; --accent-fg: #0d1117; --focus: #ffb366 }
+}
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 1.125rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+main { max-width: 60rem; margin: 0 auto; padding: 2rem 1.5rem 4rem }
+h1 { margin: 0 }
+/* The word in the banner starts 72 units in, of 1280. Move the banner, so that the word lines up with the text. */
+h1 img { display: block; width: 100%; height: auto; margin-left: -5.6% }
+h2 { margin: 3rem 0 1.25rem; font-size: 1.5rem; line-height: 1.25 }
+p { max-width: 38rem; margin: 0 }
+ul { max-width: 38rem; margin: 0 0 3rem; padding: 0; list-style: none }
+li { margin-top: 1.25rem; padding-left: 1.125rem; border-left: 5px solid var(--accent); color: var(--muted) }
+a { color: var(--accent); text-underline-offset: .2em }
+li a { font-size: 1.25rem; font-weight: 600 }
+li a, li span { display: block; text-wrap: pretty }
+.get { display: inline-block; padding: .65rem 1.1rem; border-radius: 6px; background: var(--accent); color: var(--accent-fg); font-weight: 600; text-decoration: none }
+.get:hover { text-decoration: underline }
+a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px }
+/* On a phone the banner keeps a readable size and shows only the word and the line below it. */
+@media (max-width: 40rem) {
+  main { padding: 1rem 1.25rem 3rem }
+  h1 img { height: 140px; margin-left: -31px; object-fit: cover; object-position: left }
+  h2 { margin-top: 2.25rem }
+}
+</style>
+</head>
+<body>
+<main>
+<h1><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg">
+  <img src="docs/images/banner-light.svg" width="1280" height="320" alt="Study: study guides that work offline">
+</picture></h1>
+<p>Study is a skill for Claude. You say what you want to learn and get a complete study guide as one HTML file.</p>
+<h2>Open a finished guide</h2>
+<ul>
+  <li><a href="examples/python-functions.html">Python functions: from def to return</a>
+    <span>In English, for beginners. Code tasks and a timed exam.</span></li>
+  <li><a href="examples/historia-revolutioner.html" hreflang="sv" lang="sv">Upplysning, revolutioner och Napoleon</a>
+    <span>In Swedish, for upper secondary school. One hour of history before a test.</span></li>
+</ul>
+<a class="get" href="https://github.com/MelkerHaggander/study">Get the skill on GitHub</a>
+</main>
+</body>
+</html>
