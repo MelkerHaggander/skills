@@ -1,15 +1,15 @@
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg">
-  <img src="docs/images/banner-light.svg" alt="Study: study guides that work offline, written by Claude" width="100%">
+  <img src="docs/images/banner-light.svg" alt="Study: study guides that work offline" width="100%">
 </picture>
 </p>
 
 Study is a skill for [Claude](https://claude.ai). You say what you want to learn. Claude writes a complete study guide
 and gives you one HTML file. Open it in your browser and study without internet. Your answers are saved as you go.
 
-**[Download the skill](https://github.com/MelkerHaggander/skills/raw/HEAD/dist/study-skill.zip)**, then follow the
-[three steps to install it](#install).
+**[Download the skill](https://github.com/MelkerHaggander/study/raw/HEAD/dist/study-skill.zip)**, then follow the
+[three steps to install it](#install). Do you use Claude Code? [Paste one prompt](#claude-code) instead.
 
 <p>
 <picture>
@@ -37,7 +37,7 @@ Each module of a guide has three stages:
 
 ### Claude on the web or desktop
 
-1. [Download `study-skill.zip`](https://github.com/MelkerHaggander/skills/raw/HEAD/dist/study-skill.zip). Do not unzip
+1. [Download `study-skill.zip`](https://github.com/MelkerHaggander/study/raw/HEAD/dist/study-skill.zip). Do not unzip
    it.
 2. In Claude, open **Settings > Capabilities** and turn on **Code execution and file creation**. Some versions call it
    **Create and edit files**.
@@ -55,11 +55,26 @@ Menus change. Claude's help center has the current steps:
 
 ### Claude Code
 
+Paste this prompt into Claude Code on your computer. It installs the skill, or updates the one you have:
+
+```text
+Install the Study skill for me:
+1. Download https://github.com/MelkerHaggander/study/raw/HEAD/dist/study-skill.zip
+2. Unzip it into ~/.claude/skills, so that ~/.claude/skills/study/SKILL.md exists.
+   If an older version is there, replace the whole folder.
+3. Check that Python 3.10 or newer is installed.
+When all three are done, tell me to start with /study.
+```
+
+Or do the same in a terminal:
+
 ```bash
-curl -L -o study-skill.zip https://github.com/MelkerHaggander/skills/raw/HEAD/dist/study-skill.zip
+curl -L -o study-skill.zip https://github.com/MelkerHaggander/study/raw/HEAD/dist/study-skill.zip
 mkdir -p ~/.claude/skills
 unzip study-skill.zip -d ~/.claude/skills
 ```
+
+To update this way, delete the old `study` folder first.
 
 You can also unzip the file by hand. The skill is in the right place when `~/.claude/skills/study/SKILL.md` exists. It
 then works in all your projects. For one project only, use that project's `.claude/skills` folder.
